@@ -333,6 +333,8 @@
           <div class="p-12 overflow-x-auto flex justify-center bg-white" id="signature-html">
             <table cellpadding="0" cellspacing="0" border="0" style="font-family: 'Segoe UI', Arial, sans-serif; color: #333; line-height: 1.4; min-width: 500px;">
               <tbody>
+
+                
                 <tr>
                   <td valign="top" style="padding-right: 20px; width: 120px;">
                     <img src="\imza_01_yeni.png" alt="YEE" width="100" style="display: block; width: 100px; height: auto;" />
