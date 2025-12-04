@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "signatures",
+  "info": {
+    "singularName": "signature",
+    "pluralName": "signatures",
+    "displayName": "Signature"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "surname": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "extension": {
+      "type": "string"
+    },
+    "mobilePhone": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::job-title.job-title",
+      "inversedBy": "signatures"
+    }
+  }
+}
