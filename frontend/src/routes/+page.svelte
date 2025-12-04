@@ -344,7 +344,7 @@
                     </div>
                     <div style="font-size: 13px; color: #64748b; font-style: italic; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; display: inline-block; min-width: 200px;">
                       {title}
-                    </div>
+                    </div
                     <div style="font-size: 12px; color: #334155; line-height: 1.6;">
                       <div style="margin-bottom: 4px;">
                         <span style="color: #0891b2; font-weight: 700;">A:</span> 
