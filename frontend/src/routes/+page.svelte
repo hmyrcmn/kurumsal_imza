@@ -2,36 +2,81 @@
   import { onMount } from 'svelte';
   import { fade, scale } from 'svelte/transition';
 
-  // --- 1. VERİLER ---
-  let name = "", surname = "", title = "", email = "", location = "", extension = "";
-  let locationsList = [], jobTitlesList = [];
+  // --- 1. AYARLAR & SABİTLER ---
+  // Yayına alırken burayı sunucu adresinizle değiştirin
+  const API_URL = "http://localhost:1337"; 
   
-  // Seçilen lokasyonun detay verileri (Adres, Tel vb.)
-  let selectedLocDetails = null;
+  // Kurumsal Sosyal Medya Linkleri (Sabit)
+  const SOCIAL = {
+    web: "yee.org.tr",
+    facebook: "https://www.facebook.com/yeeorgtr",
+    twitter: "https://twitter.com/yeeorgtr",
+    instagram: "https://www.instagram.com/yeeorgtr",
+    youtube: "https://www.youtube.com/user/yeeorgtr"
+  };
 
-  // UI State
+  // --- 2. STATE (DURUM) YÖNETİMİ ---
+  // Form Verileri
+  let name = "";
+  let surname = "";
+  let title = "";
+  let email = "";
+  let location = "";
+  let extension = "";
+
+  // Listeler
+  let locationsList = [];
+  let jobTitlesList = [];
+  
+  // UI Kontrol
+  let selectedLocDetails = null;
   let showLogin = false;
   let isLoggedIn = false;
   let isLoading = false;
   let copied = false;
 
-  // Auth Bilgileri
+  // Auth
   let auth = { email: "", password: "", token: "" };
 
-  // --- 2. FONKSİYONLAR ---
+  // --- 3. YARDIMCI FONKSİYONLAR ---
 
-  // Türkçe Karakter Düzeltici (Mail için)
+  // Türkçe Karakter Dönüştürücü (Daha kapsamlı)
   const trToEn = (text) => {
-    if(!text) return "";
-    const map = { 'ç':'c', 'ğ':'g', 'ı':'i', 'i':'i', 'ö':'o', 'ş':'s', 'ü':'u', 'Ç':'c', 'Ğ':'g', 'İ':'i', 'Ö':'o', 'Ş':'s', 'Ü':'u', ' ':'' };
-    return text.split('').map(c => map[c] || c).join('').toLowerCase();
+    if (!text) return "";
+    return text
+      .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+      .replace(/ü/g, "u").replace(/Ü/g, "U")
+      .replace(/ş/g, "s").replace(/Ş/g, "S")
+      .replace(/ı/g, "i").replace(/İ/g, "i")
+      .replace(/ö/g, "o").replace(/Ö/g, "O")
+      .replace(/ç/g, "c").replace(/Ç/g, "C")
+      .replace(/\s+/g, "") // Boşlukları sil
+      .toLowerCase();
   };
 
-  // Login İşlemi
+  // --- 4. REAKTİVİTE (OTOMATİK HESAPLAMALAR) ---
+  
+  // Ad veya Soyad değiştiğinde E-postayı otomatik üret
+  // (Kullanıcı e-postayı elle düzeltirse, bu akış bozulmaz ancak yine de öneri sunar)
+  $: autoEmail = `${trToEn(name)}.${trToEn(surname)}@yee.org.tr`;
+  
+  // Eğer e-posta boşsa veya otomatik formata benziyorsa güncelle. 
+  // Kullanıcı tamamen custom bir şey yazdıysa dokunma.
+  $: if ((name || surname) && (!email || email.includes('@yee.org.tr'))) {
+      email = autoEmail;
+  }
+
+  // Lokasyon seçildiğinde detayları bul
+  $: selectedLocDetails = location ? locationsList.find(l => l.title === location) : null;
+
+
+  // --- 5. API İŞLEMLERİ ---
+
   async function handleLogin() {
-    if(!auth.email || !auth.password) return alert("Lütfen bilgileri giriniz.");
+    if(!auth.email || !auth.password) return alert("Lütfen bilgileri eksiksiz giriniz.");
+    isLoading = true;
     try {
-      const res = await fetch('http://localhost:1337/api/auth/local', {
+      const res = await fetch(`${API_URL}/api/auth/local`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ identifier: auth.email, password: auth.password })
       });
@@ -42,385 +87,322 @@
         isLoggedIn = true;
         showLogin = false;
         localStorage.setItem('strapi_jwt', data.jwt);
-        // Giriş başarılıysa hemen verileri çek
-        fetchUserInfo();
+        await fetchUserInfo(); // Giriş başarılıysa verileri çek
       } else {
-        alert("Giriş bilgileri hatalı.");
+        alert("Giriş başarısız. Bilgilerinizi kontrol ediniz.");
       }
-    } catch(e) { alert("Sunucu hatası."); }
+    } catch(e) { 
+      console.error(e);
+      alert("Sunucuya bağlanılamadı."); 
+    } finally {
+      isLoading = false;
+    }
   }
 
-  // --- KRİTİK DÜZELTME: VERİ ÇEKME ---
   async function fetchUserInfo() {
+    if (!auth.token) return;
     isLoading = true;
     try {
-      // 1. Kimim ben? (ID öğren)
-      const meRes = await fetch('http://localhost:1337/api/users/me', { 
+      // 1. Kullanıcı ID'sini al
+      const meRes = await fetch(`${API_URL}/api/users/me`, { 
         headers: { Authorization: `Bearer ${auth.token}` } 
       });
+      if (!meRes.ok) throw new Error("Token geçersiz");
       const meData = await meRes.json();
 
-      // 2. Detayları Çek (populate=*)
-      const fullRes = await fetch(`http://localhost:1337/api/users/${meData.id}?populate=*`, { 
+      // 2. Kullanıcı detaylarını (ilişkili tablolarla) al
+      const fullRes = await fetch(`${API_URL}/api/users/${meData.id}?populate=*`, { 
         headers: { Authorization: `Bearer ${auth.token}` } 
       });
       const user = await fullRes.json();
 
-      // FORM DOLDURMA
+      // 3. Formu Doldur (Güvenli atama)
       name = user.name || "";
       surname = user.surname || "";
       extension = user.extension || "";
+      email = user.email || ""; // Sistemdeki maili öncelikli al
 
-      // UNVAN SORUNU ÇÖZÜMÜ:
-      // Listeden ID aramak yerine, gelen objeyi direkt kullanıyoruz.
-      // Strapi bazen "jobTitle", bazen "job_title" döner.
-      const jObj = user.jobTitle || user.job_title;
-      if (jObj) {
-        // Eğer veritabanında TR ve EN ayrıysa birleştir, yoksa title alanını al
-        title = (jObj.titleTR && jObj.titleEN) 
-                ? `${jObj.titleTR} / ${jObj.titleEN}` 
-                : (jObj.title || ""); 
+      // Unvan Atama
+      if (user.jobTitle || user.job_title) {
+        const j = user.jobTitle || user.job_title;
+        // Eğer veritabanında TR/EN ayrıysa birleştir, yoksa düz metni al
+        title = (j.titleTR && j.titleEN) 
+          ? `${j.titleTR} / ${j.titleEN}` 
+          : (j.title || "");
       }
 
-      // LOKASYON:
-      const lObj = user.location;
-      if (lObj) {
-        location = lObj.title; // Selectbox'ı tetikler
+      // Lokasyon Atama
+      if (user.location) {
+        location = user.location.title || "";
       }
 
     } catch(e) {
-      console.error(e);
-      alert("Veri çekilemedi. Lütfen tekrar giriş yapın.");
-      handleLogout();
+      console.error("Veri çekme hatası:", e);
+      // Token hatası ise çıkış yap
+      if(e.message === "Token geçersiz") handleLogout();
     } finally {
       isLoading = false;
     }
   }
 
   function handleLogout() {
-    auth.token = ""; isLoggedIn = false;
+    auth.token = ""; 
+    isLoggedIn = false;
     localStorage.removeItem('strapi_jwt');
+    // Formu temizle
     name=""; surname=""; title=""; email=""; location=""; extension="";
   }
 
   function copySignature() {
     const el = document.getElementById('signature-html');
+    if (!el) return;
+    
+    // Seçim oluştur
     const range = document.createRange();
     range.selectNodeContents(el);
     const sel = window.getSelection();
-    sel.removeAllRanges(); sel.addRange(range);
-    document.execCommand('copy');
+    sel.removeAllRanges(); 
+    sel.addRange(range);
+    
+    try {
+      document.execCommand('copy');
+      copied = true; 
+      setTimeout(() => copied = false, 2500);
+    } catch (err) {
+      alert("Kopyalama başarısız oldu. Lütfen manuel seçip kopyalayın.");
+    }
+    
     sel.removeAllRanges();
-    copied = true; setTimeout(() => copied = false, 2000);
   }
 
-  // Başlangıç
+  // --- BAŞLANGIÇ ---
   onMount(async () => {
-    // Listeleri Çek
+    // Dropdown verilerini çek
     try {
-       const [l, t] = await Promise.all([
-         fetch('http://localhost:1337/api/locations').then(r=>r.json()),
-         fetch('http://localhost:1337/api/job-titles').then(r=>r.json())
+       const [lRes, tRes] = await Promise.all([
+         fetch(`${API_URL}/api/locations`).then(r => r.json()),
+         fetch(`${API_URL}/api/job-titles`).then(r => r.json())
        ]);
-       locationsList = l.data || [];
-       jobTitlesList = t.data || [];
-    } catch(e) {}
+       locationsList = lRes.data || [];
+       jobTitlesList = tRes.data || [];
+    } catch(e) {
+      console.log("Liste verileri çekilemedi (API kapalı olabilir).");
+    }
 
-    // Oturum Kontrol
+    // Oturum kontrolü
     const token = localStorage.getItem('strapi_jwt');
-    if(token) { auth.token = token; isLoggedIn = true; }
+    if(token) { 
+      auth.token = token; 
+      isLoggedIn = true; 
+      // Sayfa yenilendiğinde de verileri tazeleyelim
+      fetchUserInfo();
+    }
   });
 
-  // Reaktif İşlemler (Otomatik Hesaplama)
-  $: if(name || surname) email = `${trToEn(name)}.${trToEn(surname)}@yee.org.tr`;
-  $: selectedLocDetails = location ? locationsList.find(l => l.title === location) : null;
-
-  // --- TASARIM DEĞİŞKENLERİ ---
+  // Stil Tanımları
   const glassCard = "bg-white/10 backdrop-blur-[50px] border border-white/20 rounded-[30px] shadow-2xl overflow-hidden";
-  const inputStyle = "w-full bg-black/10 border border-white/5 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:bg-black/20 focus:border-white/20 transition-all text-sm";
-  const labelStyle = "text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1 block ml-1";
+  const inputStyle = "w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:bg-black/40 focus:border-cyan-400/50 transition-all text-sm";
+  const labelStyle = "text-[11px] font-bold text-cyan-300/80 uppercase tracking-widest mb-1.5 block ml-1";
 </script>
 
-<!-- SAYFA YAPISI -->
-<div
-	class="min-h-screen w-full bg-black font-sans text-white flex items-center justify-center p-6 relative overflow-hidden"
->
-	<!-- ARKA PLAN (Apple Style Mesh) -->
+<div class="min-h-screen w-full bg-[#050505] font-sans text-white flex items-center justify-center p-4 lg:p-8 relative overflow-hidden selection:bg-cyan-500/30">
+	
+  <!-- ARKA PLAN EFEKTLERİ -->
 	<div class="fixed inset-0 pointer-events-none">
-		<div
-			class="absolute top-0 left-0 w-[500px] h-[500px] bg-blue-900/40 rounded-full blur-[128px]"
-		></div>
-		<div
-			class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-cyan-900/30 rounded-full blur-[128px]"
-		></div>
-		<img
-			src="https://grainy-gradients.vercel.app/noise.svg"
-			class="opacity-20 fixed inset-0 w-full h-full object-cover"
-			alt="noise"
-		/>
+		<div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-cyan-900/20 rounded-full blur-[120px]"></div>
+		<div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-900/20 rounded-full blur-[120px]"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03]"></div>
 	</div>
 
 	<!-- HEADER -->
-	<div class="absolute top-8 left-8 flex items-center gap-3 z-50">
-		<div
-			class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold text-cyan-400 shadow-lg"
-		>
-			YEE
+	<div class="absolute top-6 left-6 lg:top-10 lg:left-10 flex items-center gap-4 z-50">
+		<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-900/50">
+			<span class="font-black text-white text-lg tracking-tighter">YEE</span>
 		</div>
 		<div>
-			<h1 class="text-sm font-bold text-white">İmza Paneli</h1>
-			<p class="text-[10px] text-white/50">Kurumsal Kimlik v3.0</p>
+			<h1 class="text-base font-bold text-white tracking-wide">İmza Oluşturucu</h1>
+			<p class="text-[11px] text-white/40">Kurumsal Kimlik Sistemi</p>
 		</div>
 	</div>
 
-	<div class="absolute top-8 right-8 z-50">
+	<div class="absolute top-6 right-6 lg:top-10 lg:right-10 z-50">
 		{#if isLoggedIn}
-			<button
-				on:click={handleLogout}
-				class="text-xs text-red-400 hover:text-white transition-colors font-medium"
-				>Çıkış Yap</button
-			>
+      <div class="flex items-center gap-4">
+        <span class="text-xs text-white/40 hidden sm:block">Hoşgeldin, {name || 'Kullanıcı'}</span>
+        <button
+          on:click={handleLogout}
+          class="bg-white/5 hover:bg-red-500/20 text-white/60 hover:text-red-400 px-4 py-2 rounded-full text-xs font-bold transition-all border border-white/5"
+          >Çıkış</button
+        >
+      </div>
 		{:else}
 			<button
 				on:click={() => (showLogin = true)}
-				class="bg-white text-black px-5 py-2 rounded-full text-xs font-bold hover:scale-105 transition-transform"
-				>Personel Girişi</button
+				class="bg-white text-black px-6 py-2.5 rounded-full text-xs font-bold hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all"
+				>Giriş Yap</button
 			>
 		{/if}
 	</div>
 
-	<!-- ANA KART (GLASSMOPHISM) -->
-	<div class="{glassCard} w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 relative z-10">
-		<!-- SOL: FORM (4 Kolon) -->
-		<div class="lg:col-span-4 p-8 border-r border-white/10 bg-white/[0.02]">
-			<div class="flex justify-between items-center mb-6">
-				<h2 class="text-lg font-medium text-white">Bilgiler</h2>
-				{#if isLoggedIn}
-					<button
-						on:click={fetchUserInfo}
-						class="text-[10px] bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-full hover:bg-cyan-500/40 transition-colors"
-					>
-						{isLoading ? '...' : '↻ Bilgilerimi Getir'}
-					</button>
-				{/if}
+	<!-- ANA PANEL -->
+	<div class="{glassCard} w-full max-w-[1100px] grid grid-cols-1 lg:grid-cols-12 relative z-10 min-h-[600px]">
+		
+    <!-- SOL: FORM EDİTÖRÜ (4 Kolon) -->
+		<div class="lg:col-span-4 p-8 border-b lg:border-b-0 lg:border-r border-white/10 bg-black/20 flex flex-col justify-center">
+			<div class="flex justify-between items-center mb-8">
+				<h2 class="text-lg font-medium text-white flex items-center gap-2">
+          <span class="w-1 h-5 bg-cyan-400 rounded-full block"></span>
+          Bilgilerini Düzenle
+        </h2>
+        {#if isLoggedIn}
+          <button on:click={fetchUserInfo} class="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors" title="Bilgileri Sıfırla">
+            ↺ Sıfırla
+          </button>
+        {/if}
 			</div>
 
-			<div class="space-y-4">
+			<div class="space-y-5">
 				<div class="grid grid-cols-2 gap-3">
 					<div>
-						<label class={labelStyle}>Ad</label><input
-							bind:value={name}
-							class={inputStyle}
-							placeholder="Ad"
-						/>
+						<label class={labelStyle}>Ad</label>
+            <input bind:value={name} class={inputStyle} placeholder="Adınız" />
 					</div>
 					<div>
-						<label class={labelStyle}>Soyad</label><input
-							bind:value={surname}
-							class={inputStyle}
-							placeholder="Soyad"
-						/>
+						<label class={labelStyle}>Soyad</label>
+            <input bind:value={surname} class={inputStyle} placeholder="Soyadınız" />
 					</div>
 				</div>
 
 				<div>
 					<label class={labelStyle}>Unvan</label>
-					<!-- DİKKAT: Unvanı hem seçebilir hem elle düzeltebilir -->
-					<div class="relative">
-						<select
-							bind:value={title}
-							class="{inputStyle} appearance-none cursor-pointer text-white"
-						>
-							<option value="" class="bg-gray-900 text-gray-400">Listeden Seçin...</option>
-							{#each jobTitlesList as j}
-								<option value="{j.titleTR} / {j.titleEN}" class="bg-gray-900"
-									>{j.titleTR} / {j.titleEN}</option
-								>
+          <!-- Hem seçim yapılabilir hem de elle yazılabilir -->
+					<div class="relative group">
+						<input 
+              bind:value={title} 
+              class="{inputStyle} pr-8 group-hover:border-white/20" 
+              placeholder="Örn: Uzman / Specialist" 
+              list="titles"
+            />
+            <datalist id="titles">
+              {#each jobTitlesList as j}
+								<option value="{j.titleTR} / {j.titleEN}"></option>
 							{/each}
-						</select>
-						<div
-							class="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 text-[10px] pointer-events-none"
-						>
-							▼
-						</div>
+            </datalist>
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none">✎</div>
 					</div>
+          <p class="text-[9px] text-white/30 mt-1 ml-1">* Listeden seçebilir veya elle düzeltebilirsiniz.</p>
 				</div>
 
 				<div>
-					<label class={labelStyle}>E-Posta</label><input bind:value={email} class={inputStyle} />
+					<label class={labelStyle}>E-Posta</label>
+          <input bind:value={email} class={inputStyle} placeholder="ad.soyad@yee.org.tr" />
 				</div>
 
 				<div>
 					<label class={labelStyle}>Lokasyon</label>
 					<div class="relative">
-						<select bind:value={location} class="{inputStyle} appearance-none cursor-pointer">
-							<option value="" class="bg-gray-900 text-gray-400">Seçiniz...</option>
+						<select bind:value={location} class="{inputStyle} appearance-none cursor-pointer text-white/90">
+							<option value="" class="bg-[#1a1a1a] text-gray-500">Lokasyon Seçiniz...</option>
 							{#each locationsList as l}
-								<option value={l.title} class="bg-gray-900">{l.title}</option>
+								<option value={l.title} class="bg-[#1a1a1a]">{l.title}</option>
 							{/each}
 						</select>
-						<div
-							class="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 text-[10px] pointer-events-none"
-						>
-							▼
-						</div>
+						<div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 text-[10px] pointer-events-none">▼</div>
 					</div>
 				</div>
 
 				<div>
-					<label class={labelStyle}>Dahili No</label><input
-						bind:value={extension}
-						class={inputStyle}
-						placeholder="1234"
-					/>
+					<label class={labelStyle}>Dahili No</label>
+          <input bind:value={extension} class={inputStyle} placeholder="Örn: 1234" />
 				</div>
 			</div>
 		</div>
 
-		<!-- SAĞ: ÖNİZLEME (8 Kolon) -->
-		<div class="lg:col-span-8 bg-white relative flex flex-col items-center justify-center p-10">
-			<!-- Kağıt Efekti -->
-			<div class="w-full max-w-xl">
-				<div class="flex items-center gap-2 mb-4 opacity-30">
-					<div class="w-2 h-2 rounded-full bg-black"></div>
-					<span class="text-[10px] uppercase font-bold tracking-widest text-black"
-						>Canlı Önizleme (Outlook)</span
-					>
-				</div>
+		<!-- SAĞ: CANLI ÖNİZLEME (8 Kolon) -->
+		<div class="lg:col-span-8 bg-[#f8fafc] relative flex flex-col items-center justify-center p-6 lg:p-12">
+			
+      <!-- Önizleme Başlığı -->
+      <div class="absolute top-6 left-6 flex items-center gap-2 opacity-40">
+        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-900">Canlı Önizleme</span>
+      </div>
 
-				<!-- İMZA ALANI -->
-				<div id="signature-html" class="border border-gray-100 p-8 rounded-xl bg-white shadow-sm">
-					<table
-						cellpadding="0"
-						cellspacing="0"
-						border="0"
-						style="font-family: Arial, sans-serif; color: #333; line-height: 1.4; width: 100%;"
-					>
+			<!-- İMZA KARTI (BEYAZ KAĞIT) -->
+			<div class="w-full max-w-2xl bg-white p-10 rounded-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-100 transition-all duration-300">
+				
+        <!-- *** HTML İMZA ALANI (KOPYALANACAK ALAN) *** -->
+				<div id="signature-html">
+					<table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; color: #333333; line-height: 1.2; width: 100%; border-collapse: collapse;">
 						<tbody>
 							<tr>
-								<td valign="top" style="padding-right: 20px; width: 120px;">
-									<img src="/logo.png" width="110" style="display: block;" alt="YEE Logo" />
+								<!-- LOGO -->
+								<td valign="top" style="padding-right: 24px; width: 130px; border-right: 2px solid #0891b2;">
+                  <!-- Logo Yolu: Public klasörüne logo.png koyunuz veya tam URL veriniz -->
+									<a href="https://yee.org.tr" target="_blank">
+                    <img src="/logo.png" width="120" style="display: block; border: 0;" alt="YEE Logo" />
+                  </a>
 								</td>
-								<td valign="top" style="border-left: 2px solid #0891b2; width: 0;"></td>
-								<td valign="top" style="padding-left: 20px;">
-									<div
-										style="font-size: 18px; font-weight: 700; color: #155e75; margin-bottom: 2px;"
-									>
-										{name || 'Ad'}
-										<span style="text-transform: uppercase;">{surname || 'Soyad'}</span>
+								
+                <!-- İÇERİK -->
+								<td valign="top" style="padding-left: 24px;">
+									
+                  <!-- İsim Soyisim -->
+									<div style="font-size: 18px; font-weight: 700; color: #164e63; margin-bottom: 4px; letter-spacing: -0.5px;">
+										{name || 'Ad'} <span style="text-transform: uppercase;">{surname || 'Soyad'}</span>
 									</div>
-									<div
-										style="font-size: 14px; color: #64748b; font-style: italic; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; display: inline-block;"
-									>
-										{title || 'Unvan'}
+									
+                  <!-- Unvan -->
+									<div style="font-size: 13px; color: #64748b; font-weight: 500; font-style: italic; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; display: inline-block; min-width: 200px;">
+										{title || 'Unvan Bilgisi'}
 									</div>
-									<div style="font-size: 12px; color: #334155;">
+									
+                  <!-- İletişim Bilgileri -->
+									<div style="font-size: 12px; color: #334155; line-height: 1.6;">
+										
+                    <!-- Adres -->
+                    {#if selectedLocDetails?.adress}
 										<div style="margin-bottom: 4px;">
-											<span style="color: #0891b2; font-weight: 700;">Adres:</span>
-											{selectedLocDetails ? selectedLocDetails.adress : 'Adres...'}
-											{#if selectedLocDetails?.mapLink}&nbsp;<a
-													href={selectedLocDetails.mapLink}
-													style="text-decoration:none">📍</a
-												>{/if}
+											<span style="color: #0891b2; font-weight: 700;">A:</span>
+											{selectedLocDetails.adress}
 										</div>
+                    {/if}
+
+                    <!-- Telefon & Faks -->
 										<div style="margin-bottom: 4px;">
-											<span style="color: #0891b2; font-weight: 700;">Tel:</span>
-											{selectedLocDetails ? selectedLocDetails.fixedPhone : '...'}
+                      {#if selectedLocDetails?.fixedPhone}
+											  <span style="color: #0891b2; font-weight: 700;">T:</span> {selectedLocDetails.fixedPhone}
+                      {/if}
 											{#if extension}
-												/ {extension}
+												<span style="color: #94a3b8;">/</span> {extension}
 											{/if}
 											{#if selectedLocDetails?.fax}
-												| <b>Faks:</b> {selectedLocDetails.fax}{/if}
+												&nbsp;<span style="color: #cbd5e1;">|</span>&nbsp; 
+                        <span style="color: #0891b2; font-weight: 700;">F:</span> {selectedLocDetails.fax}
+                      {/if}
 										</div>
-										<div style="margin-bottom: 10px;">
-											<span style="color: #0891b2; font-weight: 700;">E-posta:</span>
-											<a href="mailto:{email}" style="color:#333;text-decoration:none">{email}</a>
-											&nbsp;|&nbsp;
-											<span style="color: #0891b2; font-weight: 700;">Web:</span>
-											<a href="https://yee.org.tr" style="color:#333;text-decoration:none"
-												>yee.org.tr</a
-											>
+                    
+                    <!-- E-posta & Web -->
+										<div style="margin-bottom: 12px;">
+											<span style="color: #0891b2; font-weight: 700;">E:</span>
+											<a href="mailto:{email}" style="color:#334155; text-decoration:none; border-bottom: 1px dotted #94a3b8;">{email}</a>
+											&nbsp;<span style="color: #cbd5e1;">|</span>&nbsp;
+											<span style="color: #0891b2; font-weight: 700;">W:</span>
+											<a href={`https://${SOCIAL.web}`} target="_blank" style="color:#334155; text-decoration:none; border-bottom: 1px dotted #94a3b8;">{SOCIAL.web}</a>
 										</div>
-										<!-- Sosyal Medya -->
-										<div class="flex items-center space-x-4 border-t border-slate-200 pt-3">
-											<!-- Facebook -->
-											<a
-												href="https://facebook.com"
-												target="_blank"
-												class="text-cyan-600 hover:text-cyan-700 transition"
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="22"
-													height="22"
-													fill="currentColor"
-													class="hover:scale-110 transition"
-													viewBox="0 0 24 24"
-												>
-													<path
-														d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.988H8.078v-2.89h2.36V9.797c0-2.33 1.393-3.62 3.523-3.62.999 0 2.044.177 2.044.177v2.246H14.83c-1.266 0-1.66.786-1.66 1.593v1.91h2.825l-.452 2.89h-2.373v6.988C18.343 21.128 22 16.991 22 12z"
-													/>
-												</svg>
-											</a>
 
-											<!-- Twitter (X) -->
-											<a
-												href="https://twitter.com"
-												target="_blank"
-												class="text-cyan-600 hover:text-cyan-700 transition"
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="22"
-													height="22"
-													fill="currentColor"
-													class="hover:scale-110 transition"
-													viewBox="0 0 24 24"
-												>
-													<path
-														d="M18.244 2.25h3.308l-7.227 8.26 8.496 11.24H16.48l-5.206-6.817L4.98 21.75H1.668l7.73-8.836L1.25 2.25h6.413l4.713 6.231 5.868-6.231z"
-													/>
-												</svg>
+										<!-- Sosyal Medya İkonları (Resmi Linkler) -->
+										<div style="padding-top: 8px;">
+											<a href={SOCIAL.facebook} target="_blank" style="text-decoration: none; display: inline-block; margin-right: 10px;">
+                        <img src="https://cdn-icons-png.flaticon.com/512/145/145802.png" width="20" height="20" alt="FB" style="display:block;" />
 											</a>
-
-											<!-- Instagram -->
-											<a
-												href="https://instagram.com"
-												target="_blank"
-												class="text-cyan-600 hover:text-cyan-700 transition"
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="22"
-													height="22"
-													fill="currentColor"
-													class="hover:scale-110 transition"
-													viewBox="0 0 24 24"
-												>
-													<path
-														d="M7 2C4.243 2 2 4.243 2 7v10c0 2.757 2.243 5 5 5h10c2.757 0 5-2.243 5-5V7c0-2.757-2.243-5-5-5H7zm10 2c1.654 0 3 1.346 3 3v10c0 1.654-1.346 3-3 3H7c-1.654 0-3-1.346-3-3V7c0-1.654 1.346-3 3-3h10zm-5 3.75A4.256 4.256 0 0 0 7.75 12 4.256 4.256 0 0 0 12 16.25 4.256 4.256 0 0 0 16.25 12 4.256 4.256 0 0 0 12 7.75zm0 2A2.255 2.255 0 0 1 14.25 12 2.255 2.255 0 0 1 12 14.25 2.255 2.255 0 0 1 9.75 12 2.255 2.255 0 0 1 12 9.75zm4.75-3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
-													/>
-												</svg>
+											<a href={SOCIAL.twitter} target="_blank" style="text-decoration: none; display: inline-block; margin-right: 10px;">
+                        <img src="https://cdn-icons-png.flaticon.com/512/145/145812.png" width="20" height="20" alt="TW" style="display:block;" />
 											</a>
-
-											<!-- YouTube -->
-											<a
-												href="https://youtube.com"
-												target="_blank"
-												class="text-cyan-600 hover:text-cyan-700 transition"
-											>
-												<svg
-													xmlns="http://www.w3.org/2000/svg"
-													width="26"
-													height="26"
-													fill="currentColor"
-													class="hover:scale-110 transition"
-													viewBox="0 0 24 24"
-												>
-													<path
-														d="M19.615 3.184a3.01 3.01 0 0 1 2.121 2.122C22 7.8 22 12 22 12s0 4.2-.264 6.694a3.01 3.01 0 0 1-2.121 2.121C17.121 21 12 21 12 21s-5.121 0-7.615-.185a3.01 3.01 0 0 1-2.121-2.121C2 16.2 2 12 2 12s0-4.2.264-6.694A3.01 3.01 0 0 1 4.385 3.185C6.879 3 12 3 12 3s5.121 0 7.615.184zM10 8l6 4-6 4V8z"
-													/>
-												</svg>
+											<a href={SOCIAL.instagram} target="_blank" style="text-decoration: none; display: inline-block; margin-right: 10px;">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3955/3955024.png" width="20" height="20" alt="IG" style="display:block;" />
+											</a>
+											<a href={SOCIAL.youtube} target="_blank" style="text-decoration: none; display: inline-block;">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" width="20" height="20" alt="YT" style="display:block;" />
 											</a>
 										</div>
 									</div>
@@ -429,53 +411,56 @@
 						</tbody>
 					</table>
 				</div>
+        <!-- *** HTML İMZA ALANI SONU *** -->
 
-				<!-- BUTON -->
+			</div>
+
+      <!-- COPY ACTION -->
+			<div class="mt-8 w-full max-w-sm flex flex-col items-center gap-3">
 				<button
 					on:click={copySignature}
-					class="mt-6 w-full py-4 bg-slate-900 text-white font-bold rounded-xl shadow-lg hover:bg-black transition-all flex items-center justify-center gap-2"
+					class="w-full py-4 bg-slate-900 hover:bg-black text-white font-bold rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center justify-center gap-3 group"
 				>
 					{#if copied}
-						<span class="text-green-400">✓ KOPYALANDI!</span>
+						<span class="text-green-400 flex items-center gap-2" in:scale>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              KOPYALANDI!
+            </span>
 					{:else}
-						<span>İMZAYI KOPYALA</span>
+						<span class="group-hover:tracking-wider transition-all">İMZAYI KOPYALA</span>
 					{/if}
 				</button>
+        <p class="text-[10px] text-slate-400 text-center max-w-xs">
+          Kopyaladıktan sonra Outlook "İmzalar" bölümüne gidip <strong>CTRL+V</strong> ile yapıştırınız.
+        </p>
 			</div>
 		</div>
 	</div>
 
-	<!-- LOGIN MODAL (Minimalist) -->
+	<!-- LOGIN MODAL -->
 	{#if showLogin}
-		<div
-			transition:fade
-			class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-		>
-			<div
-				class="bg-[#1a1a1a] border border-white/10 p-8 rounded-3xl w-full max-w-sm relative shadow-2xl"
-			>
-				<button
-					on:click={() => (showLogin = false)}
-					class="absolute top-4 right-4 text-white/30 hover:text-white">✕</button
-				>
-				<h3 class="text-xl font-bold text-white mb-6 text-center">Giriş Yap</h3>
-				<input
-					type="text"
-					bind:value={auth.email}
-					class="{inputStyle} mb-3"
-					placeholder="Kullanıcı Adı"
-				/>
-				<input
-					type="password"
-					bind:value={auth.password}
-					class="{inputStyle} mb-4"
-					placeholder="Şifre"
-				/>
+		<div transition:fade class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-6">
+			<div class="bg-[#121212] border border-white/10 p-10 rounded-[32px] w-full max-w-[400px] relative shadow-2xl ring-1 ring-white/5">
+				<button on:click={() => (showLogin = false)} class="absolute top-6 right-6 text-white/20 hover:text-white transition-colors">✕</button>
+				
+        <div class="text-center mb-8">
+          <div class="w-12 h-12 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">🔒</div>
+          <h3 class="text-2xl font-bold text-white">Personel Girişi</h3>
+          <p class="text-white/40 text-sm mt-2">Kurumsal kimlik bilgilerinizle giriş yapın.</p>
+        </div>
+
+				<div class="space-y-4">
+          <input type="text" bind:value={auth.email} class="{inputStyle} bg-black/50" placeholder="Kullanıcı Adı veya E-Posta" />
+          <input type="password" bind:value={auth.password} class="{inputStyle} bg-black/50" placeholder="Şifre" />
+        </div>
+
 				<button
 					on:click={handleLogin}
-					class="w-full py-3 bg-white text-black font-bold rounded-xl hover:scale-105 transition-transform"
-					>DEVAM ET</button
+					disabled={isLoading}
+					class="w-full mt-8 py-3.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
 				>
+          {isLoading ? 'Giriş Yapılıyor...' : 'GİRİŞ YAP'}
+        </button>
 			</div>
 		</div>
 	{/if}
