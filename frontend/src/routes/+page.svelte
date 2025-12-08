@@ -748,7 +748,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.facebook} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://i.ibb.co/wFDrG1qD/facebook-1.png"
+															src="https://i.ibb.co/GvKg09zZ/facebook-1.png"
 															width="24"
 															height="24"
 															alt="Facebook"
@@ -760,7 +760,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.twitter} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://i.ibb.co/7NrTG36Z/twitter-1.png"
+															src="https://i.ibb.co/hFWYpgNK/twitter-1.png"
 															width="24"
 															height="24"
 															alt="Twitter"
@@ -772,7 +772,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.instagram} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://i.ibb.co/PzQQbP23/instagram-1.png"
+															src="https://i.ibb.co/0R9FRHjc/instagram-1.png"
 															width="24"	
 															height="24"
 															alt="Instagram"
@@ -784,7 +784,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.youtube} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://i.ibb.co/3mcSzLHd/youtube-1.png"
+															src="https://i.ibb.co/0yB3DpBg/youtube-1.png"
 															width="24"
 															height="24"
 															alt="Youtube"
@@ -797,7 +797,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.flickr} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://i.ibb.co/zHZ8PTv6/flickr-1.png"
+															src="https://i.ibb.co/8gHYJ0V4/flickr-1.png"
 															width="24"
 															height="24"
 															alt="Youtube"
