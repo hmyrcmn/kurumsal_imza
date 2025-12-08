@@ -669,6 +669,13 @@
 									{:else}
 										<div style="height: 12px; font-size: 1px; line-height: 1px;">&nbsp;</div>
 									{/if}
+									<!-- ÇİZGİ -->
+									<div
+										style="border-top: 1px solid #e2e8f0; height: 8px; font-size: 1px; line-height: 1px;"
+									>
+										&nbsp;
+									</div>
+
 
 									<!-- ADRES (HATA DÜZELTİLDİ: tbody eklendi) -->
 									<table
@@ -710,13 +717,7 @@
 										</tbody>
 									</table>
 
-									<!-- ÇİZGİ -->
-									<div
-										style="border-top: 1px solid #e2e8f0; height: 8px; font-size: 1px; line-height: 1px;"
-									>
-										&nbsp;
-									</div>
-
+									
 									<!-- İLETİŞİM BİLGİLERİ -->
 									<div
 										style="font-family: Arial, sans-serif; font-size: 12px; color: #334155; line-height: 1.6; margin-bottom: 12px;"
