@@ -203,24 +203,29 @@
       }
 
       // 2. DÜZELTİLMİŞ: Birimi Yerleştir (BİRİM ZORUNLU KİŞİLER İÇİN)
-      if(user.unit) {
-        // Helper fonksiyonu kullanarak doğru eşleşmeyi bul
-        const matchedUnit = findMatchingUnit(user.unit, unitsList);
-        if (matchedUnit) {
-            // Dropdown'da seçili olması için unitsList'teki TAM değeri ata
-            selectedUnitName = matchedUnit;
+		if(user.unit) {
+    // Helper fonksiyonu kullanarak doğru eşleşmeyi bul
+    const matchedUnit = findMatchingUnit(user.unit, unitsList);
+    if (matchedUnit) {
+        // Dropdown'da seçili olması için unitsList'teki TAM değeri ata
+        selectedUnitName = matchedUnit;
+    } else {
+        // Eşleşme bulunamadı - API'den geleni direkt ata ve unitsList'e ekle
+        let unitNameFromApi = '';
+        if (typeof user.unit === 'object') {
+            unitNameFromApi = user.unit.name || user.unit.title || JSON.stringify(user.unit);
         } else {
-            // Eşleşme bulunamadı - API'den geleni direkt ata
-            if (typeof user.unit === 'object') {
-                selectedUnitName = user.unit.name || user.unit.title || JSON.stringify(user.unit);
-            } else {
-                selectedUnitName = user.unit;
-            }
+            unitNameFromApi = user.unit;
         }
-      } else {
-        selectedUnitName = "";
-      }
-
+        // unitsList'te yoksa ekle
+        if (!unitsList.includes(unitNameFromApi)) {
+            unitsList.push(unitNameFromApi);
+        }
+        selectedUnitName = unitNameFromApi;
+			}
+		} else {
+			selectedUnitName = "";
+		}
       // 3. Lokasyonu Yerleştir
       if(user.location) {
          const uLocTitle = user.location.title;
@@ -773,7 +778,7 @@
 													<a href={SOCIAL.instagram} target="_blank" style="text-decoration: none;">
 														<img
 															src="https://i.ibb.co/0R9FRHjc/instagram-1.png"
-															width="24"	
+															width="24"
 															height="24"
 															alt="Instagram"
 															style="display: block; border: 0;"
