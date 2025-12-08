@@ -531,7 +531,6 @@
 						transition:fade
 						class="p-3 rounded-xl bg-cyan-900/10 border border-cyan-500/20 hover:border-cyan-400/40 transition-all duration-300"
 					>
-						<label class="{labelStyle} text-cyan-200">Birim Seçimi (Zorunlu)</label>
 						<div class="relative">
 							<select
 								bind:value={selectedUnitName}
