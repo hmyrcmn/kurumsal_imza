@@ -739,7 +739,7 @@
 										>
 									</div>
 
-									<!-- SOSYAL MEDYA (HATA DÜZELTİLDİ: tbody eklendi) -->
+									<!-- SOSYAL MEDYA  -->
 									<table cellpadding="0" cellspacing="0" border="0">
 										<tbody>
 											<tr>
