@@ -698,9 +698,9 @@
 													title="Haritada göster"
 												>
 													<img
-														src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwODkxQjIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEgMTBjMCA3LTkgMTMtOSAxM3MtOS02LTktMTNhOSA5IDAgMCAxIDE4IDAiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEwIiByPSIzIj48L2NpcmNsZT48L3N2Zz4="
-														width="14"
+														src="https://cdn-icons-png.flaticon.com/512/684/684908.png"
 														height="14"
+														width="14"
 														alt="Harita"
 														style="border:0; display:block;"
 													/>
@@ -762,7 +762,7 @@
 												style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(145deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; box-shadow: 0 2px 4px rgba(8, 145, 178, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); transition: all 0.3s ease; position: relative; overflow: hidden;"
 											>
 												<img
-													src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACoSURBVHgB7ZZBCsIwEEWz6t7X6Q29Qe9RchOSEp1JSSGFgYCxRjMzm5L/6nVd17Zt6ziOc57n1Xv/Ce/9OgzD6r1/1bp+CjYFbIrYDwAbBC7Lsk7TdAI8A9DOdQUAj+O4A54CANiUlwC4rivAKQD3Sx38kvZnkvfHAFi8VEINYAXwAGYBrAJYBbAKYBVgVQGsAqwqgFUFWLUIsKoAVhXAqgJYVQCrCmBVAawqgFWLwB8//j8Ca8as0JJnJAAAAABJRU5ErkJggg=="
+													src="https://cdn-icons-png.flaticon.com/512/145/145802.png"
 													width="14"
 													height="14"
 													alt="Facebook"
@@ -777,7 +777,7 @@
 												style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(145deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; box-shadow: 0 2px 4px rgba(8, 145, 178, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); transition: all 0.3s ease; position: relative; overflow: hidden;"
 											>
 												<img
-													src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAD9SURBVHgB7ZZhDoIwEIZb9z7WPcDuAXYPsHsI7iG4h+AegnsI7iG4h8AeAp8zNG8gEEJe0/6QDglJv292ZqGUGqKu6yzLspqmabMsy7osy+o8z8u2beu+7/t13/f1OI5L3/fLtm1X0zTdPM8dy7Kc67peADgCUGIAQDQAd8ABnAADvCvqbwH0jfmZq6wO2AI7wAHnwjrgAOx5v6nqTQD0zT0AersGQO8aAL1rAPSuAeh9CEDvJwB6PwHQ+xGA3o8A9H4EoPcjAL0fAei9B6D3HkBvrwD09gpAb68A9PYKQG+vAPT2CkBvrwD09gpAb68A9PYM0LZXAL3/BKD31wB6/wxA72cAev8PgN5fB9D7qwB6fw1A768C6P1VgPH/EUDvJwC9nwH0fgTQ+xlA70cAvZ8B9H4E0PsZQO9HgO3/CqCtdwC09Q6Att4B0NY7ANp6B0Bb7wBo6x0Abb0DoK13ALT1DoC2HgHkfBQg5yMAnP8IgPM/AeD8R/oA+26p1r3ZgB0AAAAASUVORK5CYII="
+													src="https://cdn-icons-png.flaticon.com/512/145/145812.png"
 													width="14"
 													height="14"
 													alt="Twitter/X"
@@ -792,7 +792,7 @@
 												style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(145deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; box-shadow: 0 2px 4px rgba(8, 145, 178, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); transition: all 0.3s ease; position: relative; overflow: hidden;"
 											>
 												<img
-													src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGkSURBVEhL7ZVLDoIwFEWw7oFuQDeAG8AN4AZwA7oB3QBuADeAG4ANwAYqf6Qh8kihtC86kTfnJbT0ce+8QqGUUv2E9x7GcQzjXpZlKfM8yzzPZZqm6rIsdZv6NE3hvu91HMeqUuogwD0APdAAjVgDVMALeAB34AbcVvVvAPbG9Gq1xQ44A2egFVugBc6sN3t7Y73Z2xvrzd7eWG/29sZ6s7c31ps9O8MZ6LQSOBId8FQKdEAL3IBnBHgBL8CxvmPdyVwC4Jt7AHtz+wHg7G4/AJy9AnD2CsDZKwBnr4DOUAE4cwXgzBWA9mhP+7SXs9K+9nVW2te+zkr72tdZaV/7Oivta19npX3t66wBIG+uAPQmBeCNFeD6w7YBEBdWgOuvAJw1B8BZUwCcNQXAWVMA7N8EwP7fANi/CYD9UwDs/w2A/ccAOH8MgPNHAJw/BsD5YwCcPwbA+WMA2/8NQFtHAWjrKABtHQWgraMAtHUUgLaOAtDWUQDaOgpAW0cBaOsoAG0dBaCtowA5HwXI+QgA54sBOL8FgPkP+QDQh9iQHVSxowAAAABJRU5ErkJggg=="
+													src="https://cdn-icons-png.flaticon.com/512/3955/3955024.png"
 													width="14"
 													height="14"
 													alt="Instagram"
@@ -807,7 +807,7 @@
 												style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(145deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; box-shadow: 0 2px 4px rgba(8, 145, 178, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8); transition: all 0.3s ease; position: relative; overflow: hidden;"
 											>
 												<img
-													src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAD+SURBVEhL7ZRRCsMgEEVN1L3vqHsI3UPoHkL3ENxDSNdpIF1nD6F7CD5naN5AIIQk1qYfGIKBOM58ZjJjWvfxOI7TcRzTPM/zvu+r1rqu67wsS3vP88wL8B7gBuAlHJiBTdPUbdt+AHsC0M51BQDDMLyAowCADTkFgK7rXoBDAO6XOtiL9hny/hIAi1tKqAGsAB7ALIBVAKsAPgG0QK0f3tXsWwUY3b/2ER2AbbEWwDC8AFzLBDB6gGcBuEZdALw1oFMDmDd4UMkKIEAGxRbkCECNlywAYyboH+Cs9D/kG4AHy+SuZ1s16AMgVQOmH0OjXQAAAABJRU5ErkJggg=="
+													src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png"
 													width="14"
 													height="14"
 													alt="YouTube"
