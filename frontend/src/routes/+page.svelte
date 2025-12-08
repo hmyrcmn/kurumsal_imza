@@ -11,7 +11,8 @@
     facebook: "https://www.facebook.com/yeeorgtr",
     twitter: "https://twitter.com/yeeorgtr",
     instagram: "https://www.instagram.com/yeeorgtr",
-    youtube: "https://www.youtube.com/user/yeeorgtr"
+    youtube: "https://www.youtube.com/user/yeeorgtr",
+	flickr:"https://www.flickr.com/photos/yeeorgtr/albums/"
   };
 
   // BU KELİMELERİ İÇEREN UNVANLARDA BİRİM SEÇİMİ ZORUNLU OLUR
@@ -747,7 +748,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.facebook} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://cdn-icons-png.flaticon.com/512/145/145802.png"
+															src="https://i.ibb.co/wFDrG1qD/facebook-1.png"
 															width="24"
 															height="24"
 															alt="Facebook"
@@ -759,7 +760,7 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.twitter} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://cdn-icons-png.flaticon.com/512/145/145812.png"
+															src="https://i.ibb.co/7NrTG36Z/twitter-1.png"
 															width="24"
 															height="24"
 															alt="Twitter"
@@ -771,8 +772,8 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.instagram} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://cdn-icons-png.flaticon.com/512/3955/3955024.png"
-															width="24"
+															src="https://i.ibb.co/PzQQbP23/instagram-1.png"
+															width="24"	
 															height="24"
 															alt="Instagram"
 															style="display: block; border: 0;"
@@ -783,7 +784,20 @@
 												<td style="padding-right: 6px;">
 													<a href={SOCIAL.youtube} target="_blank" style="text-decoration: none;">
 														<img
-															src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png"
+															src="https://i.ibb.co/3mcSzLHd/youtube-1.png"
+															width="24"
+															height="24"
+															alt="Youtube"
+															style="display: block; border: 0;"
+														/>
+													</a>
+												</td>
+
+												<!-- flickr -->
+												<td style="padding-right: 6px;">
+													<a href={SOCIAL.flickr} target="_blank" style="text-decoration: none;">
+														<img
+															src="https://i.ibb.co/zHZ8PTv6/flickr-1.png"
 															width="24"
 															height="24"
 															alt="Youtube"
