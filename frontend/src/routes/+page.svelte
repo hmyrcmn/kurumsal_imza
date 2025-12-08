@@ -1138,7 +1138,6 @@
     mso-table-lspace: 0pt;
     mso-table-rspace: 0pt;
   }
-
   .outlook-table td {
     mso-table-lspace: 0pt;
     mso-table-rspace: 0pt;
