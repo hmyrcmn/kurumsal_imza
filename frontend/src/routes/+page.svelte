@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { fade, fly } from 'svelte/transition';
-  
+  import { fade, slide, scale } from 'svelte/transition';
+
   // --- 1. AYARLAR ---
   const API_URL = "http://localhost:1337"; 
   const EMAIL_DOMAIN = "yee.org.tr";
@@ -14,6 +14,8 @@
     youtube: "https://www.youtube.com/user/yeeorgtr",
     flickr: "https://www.flickr.com/photos/yeeorgtr/albums/"
   };
+
+  const MAPS_ICON = "https://cdn-icons-png.flaticon.com/512/684/684908.png";
 
   const UNIT_TRIGGER_KEYWORDS = [
     "Danışman", 
@@ -40,12 +42,10 @@
   let email = "";
   let extension = "1234";
   
-  // Listeler
   let jobTitlesList = []; 
   let unitsList = FALLBACK_UNITS; 
   let locationsList = [];
 
-  // Seçimler
   let selectedTitleId = "";
   let customTitleInput = "";
   let selectedUnitName = "";
@@ -54,35 +54,30 @@
   let phoneText = "";
   let faxText = "";
 
-  // Kontroller
   let isEmailEdited = false;
   let showLogin = false;
   let isLoggedIn = false;
   let isLoading = false;
-  let isLoadingData = false; // Yeni: Bilgiler getirilirken loading state
   let copied = false;
   let auth = { email: "", password: "", token: "" };
   
-  // Yeni: Bilgi getirme feedback state'i
-  let fetchFeedback = { show: false, message: "", type: "success" };
+  let showNotification = false;
+  let notificationMessage = "";
+  let notificationType = "success";
 
   // --- 3. MANTIK VE HESAPLAMALAR ---
-
-  // A. Unvan Metnini Bul
   $: selectedTitleObj = jobTitlesList.find(j => j.id == selectedTitleId);
   
   $: displayTitle = (selectedTitleId === 'other') 
       ? customTitleInput 
       : (selectedTitleObj ? `${selectedTitleObj.titleTR}${selectedTitleObj.titleEN ? ' / ' + selectedTitleObj.titleEN : ''}` : "");
 
-  // B. Birim Seçimi Gösterilsin mi?
   $: showUnitSelect = (selectedTitleId === 'other') || (selectedTitleObj && UNIT_TRIGGER_KEYWORDS.some(k => selectedTitleObj.titleTR.includes(k)));
 
   $: if (!showUnitSelect && selectedTitleId !== 'other') {
       selectedUnitName = "";
   }
 
-  // C. STANDART İSİM FORMATLAMA
   const formatNameStandard = (str) => {
     if (!str) return '';
     return str
@@ -96,7 +91,6 @@
   $: formattedName = formatNameStandard(name);
   $: formattedSurname = formatNameStandard(surname);
 
-  // D. Otomatik E-Posta
   const trToEn = (t) => t?.replace(/ğ/g,"g").replace(/Ğ/g,"G").replace(/ü/g,"u").replace(/Ü/g,"U").replace(/ş/g,"s").replace(/Ş/g,"S").replace(/ı/g,"i").replace(/İ/g,"i").replace(/ö/g,"o").replace(/Ö/g,"O").replace(/ç/g,"c").replace(/Ç/g,"C").replace(/\s+/g,"").toLowerCase() || "";
 
   $: if (name && surname && !isEmailEdited) {
@@ -105,7 +99,6 @@
     email = `${cleanName}.${cleanSurname}@${EMAIL_DOMAIN}`.replace(/\.{2,}/g, '.');
   }
 
-  // E. Lokasyon Değişimi
   function handleLocationChange() {
     const loc = locationsList.find(l => l.id == locationId);
     if (loc) {
@@ -115,8 +108,20 @@
     }
   }
 
-  // --- 4. API ---
+  $: mapsUrl = addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}` : '#';
 
+  // --- 4. NOTIFICATION SYSTEM ---
+  function showNotificationMessage(message, type = "success") {
+    notificationMessage = message;
+    notificationType = type;
+    showNotification = true;
+    
+    setTimeout(() => {
+      showNotification = false;
+    }, 3000);
+  }
+
+  // --- 5. API ---
   const normalize = (data) => {
     if (!data) return null;
     if (Array.isArray(data)) return data.map(normalize);
@@ -150,33 +155,37 @@
   }
 
   async function handleLogin() {
-    if(!auth.email || !auth.password) return alert("Bilgileri giriniz.");
+    if(!auth.email || !auth.password) {
+      showNotificationMessage("Lütfen bilgilerinizi giriniz.", "error");
+      return;
+    }
+    
     isLoading = true;
     try {
       const res = await fetch(`${API_URL}/api/auth/local`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
+        method: 'POST', 
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ identifier: auth.email, password: auth.password })
       });
+      
       const data = await res.json();
+      
       if(data.jwt) {
-        auth.token = data.jwt; isLoggedIn = true; showLogin = false;
+        auth.token = data.jwt; 
+        isLoggedIn = true; 
+        showLogin = false;
         localStorage.setItem('strapi_jwt', data.jwt);
-        showFeedback("Giriş başarılı! Bilgileriniz yükleniyor...", "success");
+        
+        showNotificationMessage("Başarıyla giriş yapıldı! Bilgileriniz getiriliyor...", "success");
         await fetchUserInfo();
       } else { 
-        showFeedback("Giriş başarısız. Lütfen bilgilerinizi kontrol edin.", "error");
+        showNotificationMessage("Giriş başarısız. Lütfen bilgilerinizi kontrol edin.", "error");
       }
     } catch(e) { 
-      showFeedback("Sunucu hatası. Lütfen daha sonra tekrar deneyin.", "error");
-    } finally { isLoading = false; }
-  }
-
-  // Yeni: Feedback gösterimi
-  function showFeedback(message, type = "success") {
-    fetchFeedback = { show: true, message, type };
-    setTimeout(() => {
-      fetchFeedback.show = false;
-    }, 3000);
+      showNotificationMessage("Sunucu hatası. Lütfen daha sonra tekrar deneyin.", "error");
+    } finally { 
+      isLoading = false; 
+    }
   }
 
   async function fetchUserInfo() {
@@ -184,23 +193,33 @@
       showLogin = true;
       return;
     }
-    isLoadingData = true; // Yükleme başladı
     
+    isLoading = true;
     try {
       const meRes = await fetch(`${API_URL}/api/users/me`, { 
         headers: { Authorization: `Bearer ${auth.token}` } 
       });
+      
+      if (!meRes.ok) throw new Error("API hatası");
+      
       const meData = await meRes.json();
       
       const fullRes = await fetch(`${API_URL}/api/users/${meData.id}?populate=*`, { 
         headers: { Authorization: `Bearer ${auth.token}` } 
       });
+      
+      if (!fullRes.ok) throw new Error("Detaylı bilgi alınamadı");
+      
       let user = await fullRes.json();
       
       name = formatNameStandard(user.name || "");
       surname = formatNameStandard(user.surname || "");
       extension = user.extension || "";
-      if(user.email) { email = user.email; isEmailEdited = true; }
+      
+      if(user.email) { 
+        email = user.email; 
+        isEmailEdited = true; 
+      }
 
       if(user.job_title || user.jobTitle) {
          const uJob = user.job_title || user.jobTitle;
@@ -242,71 +261,83 @@
          }
       }
 
-      showFeedback("Bilgileriniz başarıyla yüklendi!", "success");
-      
+      showNotificationMessage("✓ Bilgileriniz başarıyla getirildi!", "success");
+
     } catch(e) { 
       console.error("❌ Kullanıcı bilgileri getirilirken hata:", e); 
-      showFeedback("Bilgiler getirilirken hata oluştu. Lütfen tekrar deneyin.", "error");
-      if(e.message.includes("Forbidden")) handleLogout(); 
-    } 
-    finally { 
-      isLoadingData = false; // Yükleme bitti
+      
+      if(e.message.includes("Forbidden")) {
+        showNotificationMessage("Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.", "error");
+        handleLogout();
+      } else {
+        showNotificationMessage("Bilgiler getirilirken hata oluştu. Lütfen tekrar deneyin.", "error");
+      }
+    } finally { 
+      isLoading = false; 
     }
   }
 
   function handleGetUserInfo() {
     if (!isLoggedIn) {
       showLogin = true;
+      showNotificationMessage("Bilgilerinizi getirmek için lütfen giriş yapın.", "info");
     } else {
-      showFeedback("Bilgileriniz getiriliyor...", "info");
       fetchUserInfo();
     }
   }
 
   function handleLogout() {
-    auth.token = ""; isLoggedIn = false; localStorage.removeItem('strapi_jwt');
-    name = ""; surname = ""; email = ""; selectedTitleId = ""; selectedUnitName = ""; addressText="";
+    auth.token = ""; 
+    isLoggedIn = false; 
+    localStorage.removeItem('strapi_jwt');
+    name = ""; 
+    surname = ""; 
+    email = ""; 
+    selectedTitleId = ""; 
+    selectedUnitName = ""; 
+    addressText = "";
     isEmailEdited = false;
-    showFeedback("Çıkış yapıldı.", "info");
+    
+    showNotificationMessage("Başarıyla çıkış yapıldı.", "info");
   }
 
   // RESPONSIVE İMZA KOPYALAMA
   function copySignature() {
     const signatureHTML = `
 <!-- YEE İMZA ŞABLONU -->
-<table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; line-height: 1.4; max-width: 600px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; max-width: 600px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
   <tbody>
     <tr>
-      <td valign="top" style="padding-right: 20px; width: 140px; border-right: 2px solid #0891b2; vertical-align: middle;">
+      <td valign="top" style="padding-right: 15px; width: 120px; border-right: 2px solid #0891b2; vertical-align: middle;">
         <a href="https://yee.org.tr" target="_blank" style="text-decoration: none; display: block;">
-          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" style="display: block; border: 0; max-width: 120px; height: auto;" alt="YEE Logo" />
+          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" style="display: block; border: 0; max-width: 105px; height: auto;" alt="YEE Logo" />
         </a>
       </td>
 
-      <td valign="top" style="padding-left: 20px;">
-        <div style="font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 4px;">
+      <td valign="top" style="padding-left: 15px;">
+        <div style="font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px;">
           ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
         </div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 16px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 6px;">
+        <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px;">
           ${displayTitle || 'Unvan'}
         </div>
 
         ${selectedUnitName ? `
-        <div style="font-family: Arial, sans-serif; font-size: 14px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 12px;">
+        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px;">
           ${selectedUnitName}
         </div>
-        ` : '<div style="height: 12px; font-size: 1px; line-height: 1px;">&nbsp;</div>'}
+        ` : '<div style="height: 10px; font-size: 1px; line-height: 1px;">&nbsp;</div>'}
 
-        <div style="border-top: 1px solid #e2e8f0; height: 8px; font-size: 1px; line-height: 1px;">&nbsp;</div>
+        <div style="border-top: 1px solid #e2e8f0; height: 6px; font-size: 1px; line-height: 1px;">&nbsp;</div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #334155; margin-bottom: 8px;">
+        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px;">
           <span style="color: #0891b2; font-weight: bold;">Adres:</span>
           ${addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
-          ${addressText ? `&nbsp;<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}" target="_blank" style="text-decoration: none; border: none; display: inline-block;"><img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" width="12" height="12" alt="Harita" style="vertical-align: middle; border: 0;" /></a>` : ''}
+          ${addressText ? `&nbsp;<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}" target="_blank" style="text-decoration: none; border: none; display: inline-block;" title="Haritada göster"><img src="${MAPS_ICON}" width="12" height="12" alt="Google Maps" style="vertical-align: middle; border: 0; margin-left: 3px;" /></a>` : ''}
         </div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #334155; line-height: 1.6; margin-bottom: 12px;">
+        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px;">
           <span style="color: #0891b2; font-weight: bold;">Tel:</span>
           ${phoneText || 'Telefon'}
           ${extension ? `/ ${extension}` : ''}
@@ -322,29 +353,29 @@
         <table cellpadding="0" cellspacing="0" border="0" style="border-spacing: 0;">
           <tbody>
             <tr>
-              <td style="padding-right: 6px; padding-bottom: 0;">
+              <td style="padding-right: 5px; padding-bottom: 0;">
                 <a href="${SOCIAL.facebook}" target="_blank" style="text-decoration: none;">
-                  <img src="https://i.ibb.co/GvKg09zZ/facebook-1.png" width="20" height="20" alt="Facebook" style="display: block; border: 0;" />
+                  <img src="https://i.ibb.co/GvKg09zZ/facebook-1.png" width="18" height="18" alt="Facebook" style="display: block; border: 0;" />
                 </a>
               </td>
-              <td style="padding-right: 6px; padding-bottom: 0;">
+              <td style="padding-right: 5px; padding-bottom: 0;">
                 <a href="${SOCIAL.twitter}" target="_blank" style="text-decoration: none;">
-                  <img src="https://i.ibb.co/hFWYpgNK/twitter-1.png" width="20" height="20" alt="Twitter" style="display: block; border: 0;" />
+                  <img src="https://i.ibb.co/hFWYpgNK/twitter-1.png" width="18" height="18" alt="Twitter" style="display: block; border: 0;" />
                 </a>
               </td>
-              <td style="padding-right: 6px; padding-bottom: 0;">
+              <td style="padding-right: 5px; padding-bottom: 0;">
                 <a href="${SOCIAL.instagram}" target="_blank" style="text-decoration: none;">
-                  <img src="https://i.ibb.co/0R9FRHjc/instagram-1.png" width="20" height="20" alt="Instagram" style="display: block; border: 0;" />
+                  <img src="https://i.ibb.co/0R9FRHjc/instagram-1.png" width="18" height="18" alt="Instagram" style="display: block; border: 0;" />
                 </a>
               </td>
-              <td style="padding-right: 6px; padding-bottom: 0;">
+              <td style="padding-right: 5px; padding-bottom: 0;">
                 <a href="${SOCIAL.youtube}" target="_blank" style="text-decoration: none;">
-                  <img src="https://i.ibb.co/0yB3DpBg/youtube-1.png" width="20" height="20" alt="Youtube" style="display: block; border: 0;" />
+                  <img src="https://i.ibb.co/0yB3DpBg/youtube-1.png" width="18" height="18" alt="Youtube" style="display: block; border: 0;" />
                 </a>
               </td>
               <td style="padding-bottom: 0;">
                 <a href="${SOCIAL.flickr}" target="_blank" style="text-decoration: none;">
-                  <img src="https://i.ibb.co/8gHYJ0V4/flickr-1.png" width="20" height="20" alt="Flickr" style="display: block; border: 0;" />
+                  <img src="https://i.ibb.co/8gHYJ0V4/flickr-1.png" width="18" height="18" alt="Flickr" style="display: block; border: 0;" />
                 </a>
               </td>
             </tr>
@@ -370,12 +401,22 @@
       const successful = document.execCommand('copy');
       if (successful) {
         copied = true;
-        showFeedback("İmza başarıyla kopyalandı!", "success");
+        showNotificationMessage("✓ İmza başarıyla kopyalandı! Outlook'a yapıştırabilirsiniz.", "success");
+        
+        const copyBtn = document.querySelector('.copy-btn');
+        if (copyBtn) {
+          copyBtn.classList.add('copied-animation');
+          setTimeout(() => {
+            copyBtn.classList.remove('copied-animation');
+          }, 2000);
+        }
         setTimeout(() => copied = false, 2500);
+      } else {
+        showNotificationMessage("Kopyalama başarısız. Lütfen tekrar deneyin.", "error");
       }
     } catch (err) {
       console.error('Kopyalama hatası:', err);
-      showFeedback("Kopyalama hatası!", "error");
+      showNotificationMessage("Kopyalama sırasında bir hata oluştu.", "error");
     } finally {
       selection.removeAllRanges();
       document.body.removeChild(tempElement);
@@ -388,6 +429,7 @@
           fetch(`${API_URL}/api/locations`).then(r => r.json()),
           fetch(`${API_URL}/api/job-titles`).then(r => r.json())
        ]);
+       
        locationsList = normalize(locRes.data) || [];
        jobTitlesList = normalize(jobRes.data) || [];
 
@@ -396,167 +438,192 @@
            handleLocationChange();
        }
        
+       setTimeout(() => {
+         showNotificationMessage("İmza Oluşturucu'ya hoş geldiniz! Bilgilerinizi girin veya giriş yapın.", "info");
+       }, 1000);
+       
     } catch(e) {
       console.error("Başlangıç verileri yüklenirken hata:", e);
+      showNotificationMessage("Başlangıç verileri yüklenirken hata oluştu.", "error");
     }
+    
     const token = localStorage.getItem('strapi_jwt');
-    if(token) { auth.token = token; isLoggedIn = true; fetchUserInfo(); }
+    if(token) { 
+      auth.token = token; 
+      isLoggedIn = true; 
+      fetchUserInfo();
+    }
   });
 
-  // 2025 Tasarım Değişkenleri
-  const glassCard = "bg-gradient-to-br from-white/5 to-white/2 backdrop-blur-[40px] border border-white/10 rounded-2xl lg:rounded-3xl shadow-2xl shadow-black/20 overflow-hidden";
-  const inputStyle = "w-full bg-black/10 border border-white/5 rounded-xl px-4 py-3.5 text-white placeholder-white/20 focus:outline-none focus:bg-white/5 focus:border-cyan-400/50 transition-all duration-300 text-sm lg:text-base font-light";
-  const labelStyle = "text-[10px] lg:text-[11px] font-semibold text-cyan-300/70 uppercase tracking-widest mb-1.5 block ml-1";
+  const glassCard = "bg-white/5 backdrop-blur-[40px] border border-white/10 rounded-xl lg:rounded-2xl shadow-xl overflow-hidden";
+  const inputStyle = "w-full bg-black/10 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/20 focus:border-cyan-500/30 transition-all duration-300 text-xs lg:text-sm";
+  const labelStyle = "text-[9px] lg:text-[10px] font-semibold text-cyan-400/70 uppercase tracking-widest mb-1.5 block";
+  const buttonStyle = "bg-gradient-to-r from-cyan-600/90 to-blue-600/90 hover:from-cyan-500 hover:to-blue-500 text-white px-3.5 py-2 rounded-lg text-xs font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10";
 </script>
 
 <div
-  class="h-screen w-full bg-gradient-to-br from-gray-950 via-black to-gray-900 font-sans text-white flex items-center justify-center p-2 lg:p-4 relative overflow-hidden"
+  class="min-h-screen w-full bg-gradient-to-br from-gray-900 via-black to-gray-900 font-sans text-white flex items-center justify-center p-2 lg:p-4 relative overflow-hidden"
 >
-  <!-- BACKGROUND 2025 -->
+  <!-- BACKGROUND EFFECTS -->
   <div class="fixed inset-0 pointer-events-none">
-    <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-gray-900 via-black to-gray-950"></div>
-    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl animate-pulse-slow"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1s"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-black/20 to-black"></div>
+    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent"></div>
+    
+    <!-- Subtle grid pattern -->
+    <div class="absolute inset-0 opacity-[0.02]" style="
+      background-image: 
+        linear-gradient(to right, #ffffff 1px, transparent 1px),
+        linear-gradient(to bottom, #ffffff 1px, transparent 1px);
+      background-size: 40px 40px;
+    "></div>
+    
+    <!-- Animated gradient orbs -->
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl animate-pulse-slower"></div>
   </div>
 
-  <!-- FEEDBACK NOTIFICATION -->
-  {#if fetchFeedback.show}
-    <div
-      transition:fly={{ y: -20, duration: 300 }}
-      class="fixed top-4 left-1/2 transform -translate-x-1/2 z-[1000] min-w-[280px]"
+  <!-- NOTIFICATION SYSTEM -->
+  {#if showNotification}
+    <div 
+      class="fixed top-4 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-md px-4"
+      in:slide="{{duration: 300, y: -20}}"
+      out:fade="{{duration: 300}}"
     >
-      <div class={`px-4 py-3 rounded-xl shadow-2xl backdrop-blur-xl border ${
-        fetchFeedback.type === 'success' 
-          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200' 
-          : fetchFeedback.type === 'error'
-          ? 'bg-rose-500/10 border-rose-500/20 text-rose-200'
-          : 'bg-cyan-500/10 border-cyan-500/20 text-cyan-200'
-      }`}>
-        <div class="flex items-center gap-2">
-          {#if fetchFeedback.type === 'success'}
-            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          {:else if fetchFeedback.type === 'error'}
-            <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+      <div class="
+        {notificationType === 'success' ? 'bg-gradient-to-r from-emerald-900/90 to-emerald-800/90 border-emerald-700/50' : 
+         notificationType === 'error' ? 'bg-gradient-to-r from-rose-900/90 to-rose-800/90 border-rose-700/50' :
+         'bg-gradient-to-r from-slate-800/90 to-slate-700/90 border-slate-600/50'}
+        backdrop-blur-xl border rounded-xl p-3 shadow-2xl
+        flex items-center gap-3 animate-notification-in
+      ">
+        <div class="flex-shrink-0">
+          {#if notificationType === 'success'}
+            <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          {:else if notificationType === 'error'}
+            <div class="w-6 h-6 rounded-full bg-rose-500/20 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </div>
           {:else}
-            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
+            <div class="w-6 h-6 rounded-full bg-slate-500/20 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           {/if}
-          <span class="text-sm font-medium">{fetchFeedback.message}</span>
         </div>
+        <div class="flex-1">
+          <p class="text-xs font-medium">{notificationMessage}</p>
+        </div>
+        <button
+          on:click={() => showNotification = false}
+          class="flex-shrink-0 text-white/30 hover:text-white transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
     </div>
   {/if}
 
-  <!-- MODERN HEADER -->
-  <div class="absolute top-4 left-0 right-0 px-4 lg:px-8 z-50">
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm border border-white/10 shadow-xl">
-          <img
-            src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png"
-            alt="Yunus Emre Enstitüsü Logo"
-            class="h-6 lg:h-8 w-auto object-contain"
-          />
-        </div>
-        <div>
-          <h1 class="text-sm lg:text-base font-bold bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent">
-            YEE İmza Oluşturucu
-          </h1>
-          <p class="text-[9px] lg:text-[10px] text-white/30 font-light">Profesyonel Kurumsal Kimlik</p>
-        </div>
+  <!-- HEADER -->
+  <div class="absolute top-3 lg:top-4 left-0 right-0 px-3 lg:px-6 z-50 flex justify-between items-center">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-lg bg-gradient-to-br from-cyan-900/20 to-blue-900/20 backdrop-blur-sm border border-white/5 flex items-center justify-center shadow-lg">
+        <img
+          src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png"
+          alt="Yunus Emre Enstitüsü"
+          class="h-5 lg:h-5.5 w-auto object-contain filter brightness-125"
+        />
       </div>
+      <div>
+        <h1 class="text-xs lg:text-sm font-light text-white tracking-wider">İMZA OLUŞTURUCU</h1>
+        <p class="text-[8px] lg:text-[9px] text-cyan-400/60 font-light tracking-widest">YUNUS EMRE ENSTİTÜSÜ</p>
+      </div>
+    </div>
 
-      <!-- USER AREA -->
-      <div class="flex items-center gap-2">
-        {#if isLoggedIn}
-          <div class="hidden sm:flex items-center gap-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full px-3 py-1.5">
-            <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-            <div class="text-xs text-white/70">
+    <div class="flex items-center gap-2">
+      {#if isLoggedIn}
+        <div class="flex items-center gap-2">
+          <div class="text-right hidden md:block">
+            <div class="text-xs font-light text-white/90">
               {#if name || surname}
                 {formattedName} {formattedSurname}
               {:else if auth.email}
                 {auth.email.split('@')[0]}
               {/if}
             </div>
+            <div class="text-[8px] text-cyan-400/50 font-light">OTURUM AÇIK</div>
           </div>
+
           <button
             on:click={handleLogout}
-            class="group relative px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-300 overflow-hidden"
+            class="group relative px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-md bg-gradient-to-r from-rose-900/30 to-rose-800/30 hover:from-rose-800 hover:to-rose-700 border border-rose-700/30 hover:border-rose-600/50 text-rose-300 hover:text-white text-xs font-medium transition-all duration-300 flex items-center gap-1.5 shadow-lg hover:shadow-xl"
           >
-            <div class="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-rose-600/10 group-hover:from-rose-500/20 group-hover:to-rose-600/20"></div>
-            <div class="flex items-center gap-1.5 relative">
-              <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-              </svg>
-              <span class="text-white/70 group-hover:text-white">Çıkış</span>
-            </div>
+            <svg class="w-3 h-3 group-hover:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span class="hidden sm:inline">Çıkış</span>
           </button>
-        {:else}
-          <button
-            on:click={() => (showLogin = true)}
-            class="group relative px-4 py-2 rounded-full text-xs font-medium transition-all duration-300 overflow-hidden"
-          >
-            <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-600/10 group-hover:from-cyan-500/20 group-hover:to-blue-600/20"></div>
-            <div class="flex items-center gap-1.5 relative">
-              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-              </svg>
-              <span class="text-white/70 group-hover:text-white">Giriş Yap</span>
-            </div>
-          </button>
-        {/if}
-      </div>
+        </div>
+      {:else}
+        <button
+          on:click={() => (showLogin = true)}
+          class="group relative px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-md bg-gradient-to-r from-cyan-900/30 to-blue-900/30 hover:from-cyan-800 hover:to-blue-800 border border-cyan-700/30 hover:border-cyan-600/50 text-cyan-300 hover:text-white text-xs font-medium transition-all duration-300 flex items-center gap-1.5 shadow-lg hover:shadow-xl"
+        >
+          <svg class="w-3 h-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          </svg>
+          <span>Giriş</span>
+        </button>
+      {/if}
     </div>
   </div>
 
   <!-- MAIN CONTENT -->
-  <div class="w-full max-w-6xl px-4 mt-20">
-    <div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+  <div class="w-full max-w-5xl mt-16 lg:mt-20 px-2 lg:px-0">
+    <div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
       
-      <!-- LEFT: MODERN FORM -->
-      <div class="lg:col-span-5 p-4 lg:p-6 border-r border-white/5">
-        <div class="mb-6">
-          <div class="flex justify-between items-center mb-1">
-            <h2 class="text-base lg:text-lg font-semibold text-white flex items-center gap-2">
-              <span class="w-6 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full"></span>
-              Kişisel Bilgiler
+      <!-- LEFT: FORM PANEL -->
+      <div class="lg:col-span-5 p-3 lg:p-6 border-r border-white/5 bg-gradient-to-b from-white/5 to-transparent">
+        <div class="mb-4 lg:mb-6 flex justify-between items-center">
+          <div>
+            <h2 class="text-sm lg:text-base font-light text-white tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-gradient-to-b from-cyan-500 to-blue-500 rounded-full"></span>
+              BİLGİLERİ DÜZENLE
             </h2>
-            
-            <!-- BİLGİLERİ GETİR BUTTONU -->
-            <button
-              on:click={handleGetUserInfo}
-              disabled={isLoadingData}
-              class="group relative px-4 py-2 rounded-xl text-xs font-medium transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-600/10 group-hover:from-cyan-500/20 group-hover:to-blue-600/20"></div>
-              <div class="flex items-center gap-2 relative">
-                {#if isLoadingData}
-                  <svg class="animate-spin w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  <span class="text-cyan-300">Yükleniyor...</span>
-                {:else}
-                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                  </svg>
-                  <span class="text-white/70 group-hover:text-white">Bilgileri Getir</span>
-                {/if}
-              </div>
-            </button>
+            <p class="text-[10px] text-white/40 font-light">Form alanlarını doldurun veya otomatik getirin</p>
           </div>
-          <p class="text-xs text-white/30 font-light ml-8">Güncel bilgilerinizi sisteme aktarın</p>
+          
+          <button
+            on:click={handleGetUserInfo}
+            class="{buttonStyle} flex items-center gap-2 group relative overflow-hidden text-xs"
+            disabled={isLoading}
+          >
+            {#if isLoading}
+              <svg class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Yükleniyor...</span>
+            {:else}
+              <svg class="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Bilgilerimi Getir</span>
+            {/if}
+          </button>
         </div>
 
-        <div class="space-y-4">
-          <!-- NAME & SURNAME -->
-          <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-3 lg:space-y-4">
+          <!-- Name Fields -->
+          <div class="grid grid-cols-2 gap-2.5 lg:gap-3">
             <div>
               <label class={labelStyle}>Ad</label>
               <input
@@ -575,9 +642,9 @@
             </div>
           </div>
 
-          <!-- EMAIL -->
+          <!-- Email -->
           <div>
-            <label class={labelStyle}>E-Posta</label>
+            <label class={labelStyle}>E-Posta Adresi</label>
             <input
               bind:value={email}
               on:input={() => (isEmailEdited = true)}
@@ -586,328 +653,361 @@
             />
           </div>
 
-          <!-- TITLE -->
+          <!-- Title -->
           <div>
             <label class={labelStyle}>Unvan</label>
-            <div class="relative group">
+            <div class="relative">
               <select
                 bind:value={selectedTitleId}
-                class="{inputStyle} appearance-none cursor-pointer group-hover:border-cyan-400/30"
+                class="{inputStyle} appearance-none cursor-pointer pr-10"
               >
-                <option value="" disabled selected>Unvan Seçiniz...</option>
+                <option value="" disabled selected>Listeden seçiniz...</option>
                 {#each jobTitlesList as job}
                   <option value={job.id} class="bg-gray-900">
                     {job.titleTR}
                     {job.titleEN ? `/ ${job.titleEN}` : ''}
                   </option>
                 {/each}
-                <option value="other" class="bg-gray-900 text-cyan-400 font-semibold">-- Diğer --</option>
+                <option value="other" class="bg-gray-900 font-medium text-cyan-400">— Diğer / Manuel Giriş —</option>
               </select>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 group-hover:text-cyan-400 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <!-- CUSTOM TITLE -->
+          <!-- Custom Title -->
           {#if selectedTitleId === 'other'}
-            <div transition:fade>
-              <label class={labelStyle}>Özel Unvan</label>
+            <div transition:slide>
+              <label class={labelStyle}>Unvan Yazınız</label>
               <input
                 bind:value={customTitleInput}
-                placeholder="Özel unvanınızı yazın"
-                class="{inputStyle} border-cyan-400/30 focus:border-cyan-400/60"
+                placeholder="Örn: Proje Koordinatörü"
+                class="{inputStyle} border-cyan-500/30"
               />
             </div>
           {/if}
 
-          <!-- UNIT SELECTION -->
+          <!-- Unit Selection -->
           {#if showUnitSelect}
-            <div transition:fade class="rounded-xl bg-gradient-to-br from-cyan-900/5 to-blue-900/5 border border-cyan-400/10 p-3">
-              <label class={labelStyle}>Bağlı Birim</label>
-              <div class="relative group">
+            <div transition:slide class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2.5">
+              <label class="{labelStyle}">Birim</label>
+              <div class="relative">
                 <select
                   bind:value={selectedUnitName}
-                  class="w-full bg-black/20 border border-cyan-400/20 rounded-xl px-4 py-3.5 text-white placeholder-white/30 focus:outline-none focus:bg-black/30 focus:border-cyan-400/50 transition-all duration-300 text-sm appearance-none cursor-pointer"
+                  class="w-full bg-black/20 border border-cyan-500/20 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/30 focus:border-cyan-500/30 transition-all duration-300 text-xs appearance-none cursor-pointer pr-10"
                 >
-                  <option value="">Birim Seçiniz...</option>
+                  <option value="">Birim seçiniz...</option>
                   {#each unitsList as unit}
                     <option value={unit} class="bg-gray-900">{unit}</option>
                   {/each}
                 </select>
-                <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 group-hover:text-cyan-400 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
               </div>
             </div>
           {/if}
 
-          <!-- LOCATION -->
+          <!-- Location -->
           <div>
             <label class={labelStyle}>Lokasyon</label>
-            <div class="relative group">
+            <div class="relative">
               <select
                 bind:value={locationId}
                 on:change={handleLocationChange}
-                class="{inputStyle} appearance-none cursor-pointer"
+                class="{inputStyle} appearance-none cursor-pointer pr-10"
               >
                 {#each locationsList as l}
                   <option value={l.id} class="bg-gray-900">{l.title}</option>
                 {/each}
               </select>
-              <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 group-hover:text-cyan-400 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <!-- PHONE & EXTENSION -->
-          <div class="grid grid-cols-2 gap-3">
+          <!-- Phone & Extension -->
+          <div class="grid grid-cols-2 gap-2.5 lg:gap-3">
             <div>
               <label class={labelStyle}>Telefon</label>
               <input
                 bind:value={phoneText}
                 class="{inputStyle}"
+                placeholder="+90 312 123 45 67"
               />
             </div>
             <div>
-              <label class={labelStyle}>Dahili No</label>
+              <label class={labelStyle}>Dahili</label>
               <input
                 bind:value={extension}
                 class="{inputStyle}"
+                placeholder="1234"
               />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: MODERN PREVIEW -->
-      <div class="lg:col-span-7 bg-gradient-to-br from-gray-50 to-white p-4 lg:p-8 flex flex-col">
-        <div class="flex-1 flex flex-col">
-          <!-- PREVIEW HEADER -->
-          <div class="mb-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base lg:text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <span class="w-6 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full"></span>
-                İmza Önizleme
-              </h2>
-              <div class="text-xs text-gray-500 font-light">Gerçek zamanlı önizleme</div>
+      <!-- RIGHT: PREVIEW PANEL -->
+      <div class="lg:col-span-7 bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6">
+        <div class="w-full max-w-xl">
+          <!-- Preview Header -->
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm lg:text-base font-light text-slate-800 tracking-wider mb-1">İMZA ÖNİZLEME</h3>
+              <p class="text-xs text-slate-500">Mail istemcilerinde nasıl görünecek</p>
             </div>
-            <p class="text-xs text-gray-400 ml-8">İmzanız mail istemcilerinde bu şekilde görünecek</p>
+            <div class="w-8 h-8 rounded-md bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-lg">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
           </div>
 
-          <!-- SIGNATURE PREVIEW -->
-          <div class="flex-1 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 lg:p-6 flex items-center justify-center">
-            <div class="w-full max-w-lg">
-              <div id="signature-html" class="signature-preview transform scale-95 lg:scale-100">
-                <table
-                  cellpadding="0"
-                  cellspacing="0"
-                  border="0"
-                  style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; line-height: 1.4; width: 100%; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
-                >
-                  <tbody>
-                    <tr>
-                      <td valign="top" style="padding-right: 20px; width: 130px; border-right: 2px solid #0891b2; vertical-align: middle;">
-                        <a href="https://yee.org.tr" target="_blank" style="text-decoration: none; display: block;">
-                          <img
-                            src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png"
-                            style="display: block; border: 0; width: 110px; height: auto;"
-                            alt="YEE Logo"
-                          />
-                        </a>
-                      </td>
+          <!-- Signature Preview -->
+          <div class="w-full bg-white p-3 lg:p-4 rounded-xl shadow-xl border border-slate-200 mb-4">
+            <div id="signature-html" class="signature-preview">
+              <table
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; width: 100%; max-width: 600px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
+              >
+                <tbody>
+                  <tr>
+                    <td valign="top" style="padding-right: 15px; width: 120px; border-right: 2px solid #0891b2; vertical-align: middle;">
+                      <a href="https://yee.org.tr" target="_blank" style="text-decoration: none; display: block;">
+                        <img
+                          src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png"
+                          style="display: block; border: 0; max-width: 105px; height: auto;"
+                          alt="YEE Logo"
+                          class="responsive-logo"
+                        />
+                      </a>
+                    </td>
 
-                      <td valign="top" style="padding-left: 20px;">
-                        <div style="font-family: Arial, sans-serif; font-size: 18px; line-height: 1.2; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 4px;">
-                          {#if formattedName || formattedSurname}
-                            {formattedName} <span style="text-transform: uppercase;">{formattedSurname}</span>
-                          {:else}
-                            <span style="color: #cbd5e1;">Ad</span> <span style="color: #cbd5e1; text-transform: uppercase;">SOYAD</span>
-                          {/if}
-                        </div>
-
-                        <div style="font-family: Arial, sans-serif; font-size: 16px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 4px;">
-                          {displayTitle || '<span style="color: #cbd5e1;">Unvan</span>'}
-                        </div>
-
-                        {#if selectedUnitName}
-                          <div style="font-family: Arial, sans-serif; font-size: 13px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 8px;">
-                            {selectedUnitName}
-                          </div>
+                    <td valign="top" style="padding-left: 15px;">
+                      <div style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.2; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px;">
+                        {#if formattedName || formattedSurname}
+                          {formattedName} <span style="text-transform: uppercase;">{formattedSurname}</span>
                         {:else}
-                          <div style="height: 8px; font-size: 1px; line-height: 1px;">&nbsp;</div>
+                          Ad SOYAD
                         {/if}
+                      </div>
+
+                      <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px; border-left: 3px solid #0891b2; padding-left: 8px;">
+                        {displayTitle || 'Unvan'}
+                      </div>
+
+                      {#if selectedUnitName}
+                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px;">
+                          {selectedUnitName}
+                        </div>
+                      {:else}
+                        <div style="height: 10px; font-size: 1px; line-height: 1px;">&nbsp;</div>
+                      {/if}
+                      
+                      <div style="border-top: 1px solid #e2e8f0; height: 6px; font-size: 1px; line-height: 1px;">&nbsp;</div>
+
+                      <!-- ADRES ALANI - GOOGLE MAPS LOGOSU EKLENDİ -->
+                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px;">
+                        <span style="color: #0891b2; font-weight: bold;">Adres:</span>
+                        {@html addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
                         
-                        <div style="border-top: 1px solid #e2e8f0; height: 8px; font-size: 1px; line-height: 1px;">&nbsp;</div>
+                        {#if addressText}
+                          &nbsp;
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            style="text-decoration: none; border: none; display: inline-block;"
+                            title="Haritada göster"
+                          >
+                            <img
+                              src={MAPS_ICON}
+                              width="12"
+                              height="12"
+                              alt="Google Maps"
+                              style="vertical-align: middle; border: 0; margin-left: 3px;"
+                            />
+                          </a>
+                        {/if}
+                      </div>
 
-                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #334155; margin-bottom: 6px;">
-                          <span style="color: #0891b2; font-weight: bold;">Adres:</span>
-                          {@html addressText ? addressText.replace(/\n/g, '<br/>') : '<span style="color: #cbd5e1;">Lokasyon seçiniz</span>'}
-                        </div>
+                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px;">
+                        <span style="color: #0891b2; font-weight: bold;">Tel:</span>
+                        {phoneText || 'Telefon'}
+                        {#if extension}
+                          / {extension}
+                        {/if}
+                        {#if faxText}
+                          &nbsp;<span style="color: #cbd5e1;">|</span>&nbsp;<span style="color: #0891b2; font-weight: bold;">Faks:</span> {faxText}
+                        {/if}
+                        <br />
+                        <span style="color: #0891b2; font-weight: bold;">Web:</span>
+                        <a href={`https://${SOCIAL.web}`} style="color:#06b6d4; text-decoration:none;">{SOCIAL.web}</a>
+                        &nbsp;<span style="color: #cbd5e1;">|</span>&nbsp;
+                        <span style="color: #0891b2; font-weight: bold;">E-Posta:</span>
+                        <a href="mailto:{email}" style="color:#06b6d4; text-decoration:none;">{email || 'email@yee.org.tr'}</a>
+                      </div>
 
-                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #334155; line-height: 1.4; margin-bottom: 10px;">
-                          <span style="color: #0891b2; font-weight: bold;">Tel:</span>
-                          {phoneText || '<span style="color: #cbd5e1;">Telefon</span>'}
-                          {#if extension}
-                            / {extension}
-                          {/if}
-                          <br />
-                          <span style="color: #0891b2; font-weight: bold;">Web:</span>
-                          <a href={`https://${SOCIAL.web}`} style="color:#06b6d4; text-decoration:none;">{SOCIAL.web}</a>
-                          &nbsp;<span style="color: #cbd5e1;">|</span>&nbsp;
-                          <span style="color: #0891b2; font-weight: bold;">E-Posta:</span>
-                          <a href="mailto:{email}" style="color:#06b6d4; text-decoration:none;">{email || '<span style="color: #cbd5e1;">email@yee.org.tr</span>'}</a>
-                        </div>
-
-                        <table cellpadding="0" cellspacing="0" border="0" style="border-spacing: 0;">
-                          <tbody>
-                            <tr>
-                              <td style="padding-right: 6px;">
-                                <a href={SOCIAL.facebook} target="_blank" style="text-decoration: none;">
-                                  <img
-                                    src="https://i.ibb.co/GvKg09zZ/facebook-1.png"
-                                    width="18"
-                                    height="18"
-                                    alt="Facebook"
-                                    style="display: block; border: 0; opacity: 0.8;"
-                                  />
-                                </a>
-                              </td>
-                              <td style="padding-right: 6px;">
-                                <a href={SOCIAL.twitter} target="_blank" style="text-decoration: none;">
-                                  <img
-                                    src="https://i.ibb.co/hFWYpgNK/twitter-1.png"
-                                    width="18"
-                                    height="18"
-                                    alt="Twitter"
-                                    style="display: block; border: 0; opacity: 0.8;"
-                                  />
-                                </a>
-                              </td>
-                              <td style="padding-right: 6px;">
-                                <a href={SOCIAL.instagram} target="_blank" style="text-decoration: none;">
-                                  <img
-                                    src="https://i.ibb.co/0R9FRHjc/instagram-1.png"
-                                    width="18"
-                                    height="18"
-                                    alt="Instagram"
-                                    style="display: block; border: 0; opacity: 0.8;"
-                                  />
-                                </a>
-                              </td>
-                              <td style="padding-right: 6px;">
-                                <a href={SOCIAL.youtube} target="_blank" style="text-decoration: none;">
-                                  <img
-                                    src="https://i.ibb.co/0yB3DpBg/youtube-1.png"
-                                    width="18"
-                                    height="18"
-                                    alt="Youtube"
-                                    style="display: block; border: 0; opacity: 0.8;"
-                                  />
-                                </a>
-                              </td>
-                              <td>
-                                <a href={SOCIAL.flickr} target="_blank" style="text-decoration: none;">
-                                  <img
-                                    src="https://i.ibb.co/8gHYJ0V4/flickr-1.png"
-                                    width="18"
-                                    height="18"
-                                    alt="Flickr"
-                                    style="display: block; border: 0; opacity: 0.8;"
-                                  />
-                                </a>
-                              </td>
-                            </tr>
-                          </tbody>
-                    </table>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+                      <table cellpadding="0" cellspacing="0" border="0" style="border-spacing: 0;">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; padding-bottom: 0;">
+                              <a href={SOCIAL.facebook} target="_blank" style="text-decoration: none;">
+                                <img
+                                  src="https://i.ibb.co/GvKg09zZ/facebook-1.png"
+                                  width="18"
+                                  height="18"
+                                  alt="Facebook"
+                                  style="display: block; border: 0;"
+                                />
+                              </a>
+                            </td>
+                            <td style="padding-right: 5px; padding-bottom: 0;">
+                              <a href={SOCIAL.twitter} target="_blank" style="text-decoration: none;">
+                                <img
+                                  src="https://i.ibb.co/hFWYpgNK/twitter-1.png"
+                                  width="18"
+                                  height="18"
+                                  alt="Twitter"
+                                  style="display: block; border: 0;"
+                                />
+                              </a>
+                            </td>
+                            <td style="padding-right: 5px; padding-bottom: 0;">
+                              <a href={SOCIAL.instagram} target="_blank" style="text-decoration: none;">
+                                <img
+                                  src="https://i.ibb.co/0R9FRHjc/instagram-1.png"
+                                  width="18"
+                                  height="18"
+                                  alt="Instagram"
+                                  style="display: block; border: 0;"
+                                />
+                              </a>
+                            </td>
+                            <td style="padding-right: 5px; padding-bottom: 0;">
+                              <a href={SOCIAL.youtube} target="_blank" style="text-decoration: none;">
+                                <img
+                                  src="https://i.ibb.co/0yB3DpBg/youtube-1.png"
+                                  width="18"
+                                  height="18"
+                                  alt="Youtube"
+                                  style="display: block; border: 0;"
+                                />
+                              </a>
+                            </td>
+                            <td style="padding-bottom: 0;">
+                              <a href={SOCIAL.flickr} target="_blank" style="text-decoration: none;">
+                                <img
+                                  src="https://i.ibb.co/8gHYJ0V4/flickr-1.png"
+                                  width="18"
+                                  height="18"
+                                  alt="Flickr"
+                                  style="display: block; border: 0;"
+                                />
+                              </a>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!-- COPY BUTTON -->
-          <div class="mt-6">
-            <button
-              on:click={copySignature}
-              class="w-full group relative px-6 py-4 bg-gradient-to-r from-gray-900 to-black hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-500 flex items-center justify-center gap-3 overflow-hidden"
-            >
-              <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-cyan-500/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-              
-              <span class="relative z-10 flex items-center gap-3">
-                {#if copied}
-                  <div class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
-                    <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                  </div>
-                  <span class="text-emerald-300 font-bold">KOPYALANDI!</span>
-                {:else}
-                  <svg class="w-5 h-5 text-cyan-400 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          <!-- Copy Button -->
+          <button
+            on:click={copySignature}
+            class="copy-btn w-full py-3 bg-gradient-to-r from-slate-900 to-black hover:from-slate-800 hover:to-slate-900 text-white font-medium rounded-lg shadow-xl hover:shadow-2xl transition-all duration-500 flex items-center justify-center gap-2.5 group relative overflow-hidden text-sm"
+          >
+            <span class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-cyan-500/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></span>
+            
+            <span class="relative z-10 flex items-center gap-2.5">
+              {#if copied}
+                <div class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span class="group-hover:translate-x-1 transition-transform">İMZAYI KOPYALA</span>
-                {/if}
-              </span>
-            </button>
-          </div>
+                </div>
+                <span class="text-emerald-400 font-medium">KOPYALANDI!</span>
+              {:else}
+                <div class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span class="group-hover:scale-105 transition-transform text-xs lg:text-sm">İMZAYI KOPYALA</span>
+              {/if}
+            </span>
+          </button>
+          
+          {#if copied}
+            <div class="mt-3 text-center">
+              <p class="text-xs text-emerald-600 font-medium animate-pulse">✓ İmza panonuza kopyalandı! Outlook'ta yapıştırabilirsiniz.</p>
+            </div>
+          {/if}
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODERN LOGIN MODAL -->
+  <!-- LOGIN MODAL -->
   {#if showLogin}
     <div
-      transition:fade
+      transition:scale="{{duration: 300}}"
       class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xl flex items-center justify-center p-4"
     >
       <div
-        class="bg-gradient-to-br from-gray-900/80 to-black/80 border border-white/10 p-8 rounded-3xl w-full max-w-md relative shadow-2xl"
+        class="bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-6 w-full max-w-sm relative shadow-2xl"
       >
         <button
           on:click={() => (showLogin = false)}
-          class="absolute top-4 right-4 text-white/30 hover:text-white transition-colors p-1"
+          class="absolute top-4 right-4 text-white/30 hover:text-white transition-colors"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
         
-        <div class="mb-6">
-          <h3 class="text-xl font-bold text-white mb-2">Sisteme Giriş</h3>
-          <p class="text-white/50 text-sm">
-            Kurumsal bilgilerinizi otomatik getirmek için giriş yapın
-          </p>
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border border-cyan-500/20 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-light text-white tracking-wider mb-1.5">GİRİŞ YAP</h3>
+          <p class="text-xs text-white/50 font-light">Bilgilerinizi otomatik getirmek için</p>
         </div>
         
-        <div class="space-y-4">
+        <div class="space-y-3">
           <div>
-            <label class="text-xs text-white/50 font-medium mb-1.5 block">Kullanıcı Adı</label>
+            <label class="text-[10px] font-medium text-cyan-400/70 uppercase tracking-widest mb-1.5 block">Kullanıcı Adı</label>
             <input
               type="text"
               bind:value={auth.email}
-              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:bg-white/10 focus:border-cyan-400/50 transition-all text-sm"
-              placeholder="E-posta adresiniz"
+              class="w-full bg-black/30 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/50 focus:border-cyan-500/30 transition-all duration-300 text-sm"
+              placeholder="kullanici@yee.org.tr"
             />
           </div>
           
           <div>
-            <label class="text-xs text-white/50 font-medium mb-1.5 block">Şifre</label>
+            <label class="text-[10px] font-medium text-cyan-400/70 uppercase tracking-widest mb-1.5 block">Şifre</label>
             <input
               type="password"
               bind:value={auth.password}
-              class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:bg-white/10 focus:border-cyan-400/50 transition-all text-sm"
-              placeholder="Şifreniz"
+              class="w-full bg-black/30 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/50 focus:border-cyan-500/30 transition-all duration-300 text-sm"
+              placeholder="••••••••"
             />
           </div>
         </div>
@@ -915,17 +1015,17 @@
         <button
           on:click={handleLogin}
           disabled={isLoading}
-          class="w-full mt-8 py-3.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+          class="w-full mt-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm"
         >
           {#if isLoading}
-            <svg class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
+            <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span>GİRİŞ YAPILIYOR...</span>
+            <span>GİRİŞ YAPILIYOR</span>
           {:else}
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
             </svg>
             <span>GİRİŞ YAP</span>
           {/if}
@@ -936,30 +1036,16 @@
 </div>
 
 <style>
-  /* RESET */
-  html, body {
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* 2025 DESIGN ELEMENTS */
-  @property --gradient-angle {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: false;
-  }
-
-  .gradient-border {
-    position: relative;
-    background: linear-gradient(var(--gradient-angle), #06b6d4, #3b82f6, #06b6d4);
-    animation: rotate 3s linear infinite;
-  }
-
-  @keyframes rotate {
-    to { --gradient-angle: 360deg; }
+  /* ANİMASYONLAR VE STİLLER */
+  @keyframes notification-in {
+    0% {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 
   @keyframes pulse-slow {
@@ -967,18 +1053,90 @@
     50% { opacity: 0.1; }
   }
 
+  @keyframes pulse-slower {
+    0%, 100% { opacity: 0.05; }
+    50% { opacity: 0.08; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+  }
+
+  .animate-notification-in {
+    animation: notification-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   .animate-pulse-slow {
     animation: pulse-slow 4s ease-in-out infinite;
   }
 
-  /* RESPONSIVE ADJUSTMENTS */
+  .animate-pulse-slower {
+    animation: pulse-slower 6s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  /* GOOGLE MAPS İKON STİLİ */
+  .maps-icon {
+    transition: all 0.3s ease;
+    filter: brightness(0.9);
+  }
+
+  .maps-icon:hover {
+    transform: scale(1.1);
+    filter: brightness(1.2) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+  }
+
+  /* ELİT SCROLLBAR */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, rgba(8, 145, 178, 0.4), rgba(6, 182, 212, 0.4));
+    border-radius: 8px;
+    transition: background 0.3s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, rgba(8, 145, 178, 0.6), rgba(6, 182, 212, 0.6));
+  }
+
+  /* ELİT FOCUS STYLES */
+  input:focus, select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.1), 0 0 15px rgba(8, 145, 178, 0.2);
+  }
+
+  /* RESPONSIVE DESIGN */
   @media (max-width: 1024px) {
-    .min-h-\[600px\] {
-      min-height: auto;
+    .glass-card {
+      border-radius: 16px !important;
     }
     
     .signature-preview {
-      transform: scale(0.9) !important;
+      transform: scale(0.9);
+      transform-origin: top left;
     }
   }
 
@@ -993,65 +1151,107 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
     
-    .signature-preview {
-      transform: scale(0.85) !important;
+    .lg\:col-span-5, .lg\:col-span-7 {
+      width: 100%;
     }
     
-    .glass-card {
-      border-radius: 1rem !important;
+    .signature-preview {
+      transform: scale(0.85);
+      margin: -8px;
+    }
+    
+    .signature-preview table {
+      font-size: 11px !important;
+    }
+    
+    .signature-preview td[style*="padding-right: 15px"] {
+      padding-right: 12px !important;
+      width: 100px !important;
+    }
+    
+    .signature-preview td[style*="padding-left: 15px"] {
+      padding-left: 12px !important;
+    }
+    
+    .signature-preview .responsive-logo {
+      max-width: 90px !important;
+    }
+    
+    /* Mobilde harita ikonu boyutu */
+    .signature-preview img[alt="Google Maps"] {
+      width: 10px !important;
+      height: 10px !important;
     }
   }
 
   @media (max-width: 480px) {
     .signature-preview {
-      transform: scale(0.75) !important;
+      transform: scale(0.75);
+    }
+    
+    .signature-preview table {
+      font-size: 10px !important;
+    }
+    
+    .signature-preview td[style*="padding-right: 15px"] {
+      padding-right: 8px !important;
+      width: 85px !important;
+    }
+    
+    .signature-preview td[style*="padding-left: 15px"] {
+      padding-left: 8px !important;
+    }
+    
+    .signature-preview .responsive-logo {
+      max-width: 80px !important;
     }
     
     .grid.grid-cols-2 {
       grid-template-columns: 1fr !important;
+      gap: 12px !important;
     }
     
-    button, input, select {
-      font-size: 14px !important;
+    /* Mobilde harita ikonu boyutu */
+    .signature-preview img[alt="Google Maps"] {
+      width: 9px !important;
+      height: 9px !important;
+    }
+    
+    .header h1 {
+      font-size: 11px !important;
     }
   }
 
-  /* SMOOTH ANIMATIONS */
-  .transition-all {
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  @media (max-width: 360px) {
+    .signature-preview {
+      transform: scale(0.65);
+    }
+    
+    .header h1 {
+      font-size: 10px !important;
+    }
   }
 
-  /* GLASS EFFECT ENHANCEMENT */
-  .backdrop-blur-\[40px\] {
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
+  /* TOUCH OPTIMIZATIONS */
+  button, input, select {
+    min-height: 40px;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* HOVER EFFECTS */
-  .hover-lift {
-    transition: transform 0.3s ease;
-  }
-  
-  .hover-lift:hover {
-    transform: translateY(-2px);
+  /* SMOOTH TRANSITIONS */
+  * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
   }
 
-  /* FOCUS STATES */
-  input:focus, select:focus {
-    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+  /* GRADIENT TEXT EFFECT */
+  .gradient-text {
+    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  /* SCROLLBAR HIDDEN */
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* PRINT OPTIMIZATION */
+  /* PRINT STYLES */
   @media print {
     body * {
       visibility: hidden;
@@ -1069,4 +1269,29 @@
       transform: none !important;
     }
   }
-</style>
+
+  /* OUTLOOK COMPATIBILITY */
+  .outlook-table {
+    border-collapse: collapse;
+    mso-table-lspace: 0pt;
+    mso-table-rspace: 0pt;
+  }
+
+  .outlook-table td {
+    mso-table-lspace: 0pt;
+    mso-table-rspace: 0pt;
+  }
+
+  /* KOPYALAMA ANİMASYONU */
+  .copied-animation {
+    animation: copied-pulse 0.5s ease-in-out;
+  }
+
+  @keyframes copied-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.98); }
+    100% { transform: scale(1); }
+  }
+</style> 
+
+
