@@ -744,14 +744,30 @@
                 placeholder="+90 312 123 45 67"
               />
             </div>
-            <div>
-              <label class={labelStyle}>Dahili</label>
-              <input
-                bind:value={extension}
-                class="{inputStyle}"
-                placeholder="1234"
-              />
-            </div>
+           	<div>
+							<label class={labelStyle}>Dahili</label>
+							<input
+								type="tel"
+								value={extension}
+								on:input={(e) => {
+									// Sadece rakamları koru ve maksimum 5 karaktere sınırla
+									const numericValue = e.target.value.replace(/[^0-9]/g, '');
+									extension = numericValue.slice(0, 5); // maxlength kontrolü
+								}}
+								on:keypress={(e) => {
+									// Klavye ile harf girişini engelle
+									if (!/[0-9]/.test(e.key)) {
+										e.preventDefault();
+									}
+								}}
+								class={inputStyle}
+								placeholder="1234"
+								maxlength="5"
+								inputmode="numeric"
+								pattern="[0-9]*"
+								autocomplete="off"
+							/>
+						</div>
           </div>
         </div>
       </div>
