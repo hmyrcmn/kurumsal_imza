@@ -808,7 +808,7 @@
                       </div>
 
                       {#if selectedUnitName}
-                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px; max-width: 480px; word-wrap: break-word;">
+                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #164e63; font-weight: bold; margin: 0; padding-bottom: 10px; max-width: 480px; word-wrap: break-word;">
                           {selectedUnitName}
                         </div>
                       {:else}
