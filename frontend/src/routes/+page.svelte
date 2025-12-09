@@ -305,39 +305,39 @@
   function copySignature() {
     const signatureHTML = `
 <!-- YEE İMZA ŞABLONU -->
-<table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; max-width: 600px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; max-width: 620px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
   <tbody>
     <tr>
-      <td valign="top" style="padding-right: 15px; width: 120px; border-right: 2px solid #0891b2; vertical-align: middle;">
+      <td valign="top" style="padding-right: 20px; width: 130px; border-right: 2px solid #0891b2; vertical-align: middle;">
         <a href="https://yee.org.tr" target="_blank" style="text-decoration: none; display: block;">
-          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" style="display: block; border: 0; max-width: 105px; height: auto;" alt="YEE Logo" />
+          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" style="display: block; border: 0; max-width: 110px; height: auto;" alt="YEE Logo" />
         </a>
       </td>
 
-      <td valign="top" style="padding-left: 15px;">
-        <div style="font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px;">
+      <td valign="top" style="padding-left: 20px; width: 470px;">
+        <div style="font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px; white-space: nowrap;">
           ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
         </div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px;">
+        <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px; line-height: 1.3; max-width: 460px; word-wrap: break-word;">
           ${displayTitle || 'Unvan'}
         </div>
 
         ${selectedUnitName ? `
-        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px;">
+        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px; max-width: 460px; word-wrap: break-word;">
           ${selectedUnitName}
         </div>
         ` : '<div style="height: 10px; font-size: 1px; line-height: 1px;">&nbsp;</div>'}
 
         <div style="border-top: 1px solid #e2e8f0; height: 6px; font-size: 1px; line-height: 1px;">&nbsp;</div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px;">
+        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px; max-width: 460px;">
           <span style="color: #0891b2; font-weight: bold;">Adres:</span>
           ${addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
           ${addressText ? `&nbsp;<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}" target="_blank" style="text-decoration: none; border: none; display: inline-block;" title="Haritada göster"><img src="${MAPS_ICON}" width="12" height="12" alt="Google Maps" style="vertical-align: middle; border: 0; margin-left: 3px;" /></a>` : ''}
         </div>
 
-        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px;">
+        <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px; max-width: 460px;">
           <span style="color: #0891b2; font-weight: bold;">Tel:</span>
           ${phoneText || 'Telefon'}
           ${extension ? `/ ${extension}` : ''}
@@ -587,7 +587,7 @@
   </div>
 
   <!-- MAIN CONTENT -->
-  <div class="w-full max-w-5xl mt-16 lg:mt-20 px-2 lg:px-0">
+  <div class="w-full max-w-6xl mt-16 lg:mt-20 px-2 lg:px-0">
     <div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
       
       <!-- LEFT: FORM PANEL -->
@@ -758,7 +758,7 @@
 
       <!-- RIGHT: PREVIEW PANEL -->
       <div class="lg:col-span-7 bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6">
-        <div class="w-full max-w-xl">
+        <div class="w-full max-w-2xl">
           <!-- Preview Header -->
           <div class="mb-4 flex items-center justify-between">
             <div>
@@ -779,23 +779,23 @@
                 cellpadding="0"
                 cellspacing="0"
                 border="0"
-                style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; width: 100%; max-width: 600px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
+                style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; line-height: 1.3; width: 100%; max-width: 620px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
               >
                 <tbody>
                   <tr>
-                    <td valign="top" style="padding-right: 15px; width: 120px; border-right: 2px solid #0891b2; vertical-align: middle;">
+                    <td valign="top" style="padding-right: 20px; width: 130px; border-right: 2px solid #0891b2; vertical-align: middle;">
                       <a href="https://yee.org.tr" target="_blank" style="text-decoration: none; display: block;">
                         <img
                           src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png"
-                          style="display: block; border: 0; max-width: 105px; height: auto;"
+                          style="display: block; border: 0; max-width: 110px; height: auto;"
                           alt="YEE Logo"
                           class="responsive-logo"
                         />
                       </a>
                     </td>
 
-                    <td valign="top" style="padding-left: 15px;">
-                      <div style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.2; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px;">
+                    <td valign="top" style="padding-left: 20px; width: 490px;">
+                      <div style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.2; font-weight: bold; color: #164e63; margin: 0; padding-bottom: 3px; white-space: nowrap;">
                         {#if formattedName || formattedSurname}
                           {formattedName} <span style="text-transform: uppercase;">{formattedSurname}</span>
                         {:else}
@@ -803,12 +803,12 @@
                         {/if}
                       </div>
 
-                      <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px; border-left: 3px solid #0891b2; padding-left: 8px;">
+                      <div style="font-family: Arial, sans-serif; font-size: 14px; color: #0891b2; font-weight: bold; margin: 0; padding-bottom: 5px; line-height: 1.3; max-width: 480px; word-wrap: break-word;">
                         {displayTitle || 'Unvan'}
                       </div>
 
                       {#if selectedUnitName}
-                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px;">
+                        <div style="font-family: Arial, sans-serif; font-size: 12px; color: #64748b; font-weight: bold; margin: 0; padding-bottom: 10px; max-width: 480px; word-wrap: break-word;">
                           {selectedUnitName}
                         </div>
                       {:else}
@@ -818,7 +818,7 @@
                       <div style="border-top: 1px solid #e2e8f0; height: 6px; font-size: 1px; line-height: 1px;">&nbsp;</div>
 
                       <!-- ADRES ALANI - GOOGLE MAPS LOGOSU EKLENDİ -->
-                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px;">
+                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; margin-bottom: 6px; max-width: 480px;">
                         <span style="color: #0891b2; font-weight: bold;">Adres:</span>
                         {@html addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
                         
@@ -841,7 +841,7 @@
                         {/if}
                       </div>
 
-                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px;">
+                      <div style="font-family: Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 10px; max-width: 480px;">
                         <span style="color: #0891b2; font-weight: bold;">Tel:</span>
                         {phoneText || 'Telefon'}
                         {#if extension}
@@ -1135,7 +1135,7 @@
     }
     
     .signature-preview {
-      transform: scale(0.9);
+      transform: scale(0.95);
       transform-origin: top left;
     }
   }
@@ -1156,7 +1156,7 @@
     }
     
     .signature-preview {
-      transform: scale(0.85);
+      transform: scale(0.9);
       margin: -8px;
     }
     
@@ -1164,17 +1164,22 @@
       font-size: 11px !important;
     }
     
-    .signature-preview td[style*="padding-right: 15px"] {
-      padding-right: 12px !important;
-      width: 100px !important;
+    .signature-preview td[style*="padding-right: 20px"] {
+      padding-right: 15px !important;
+      width: 110px !important;
     }
     
-    .signature-preview td[style*="padding-left: 15px"] {
-      padding-left: 12px !important;
+    .signature-preview td[style*="padding-left: 20px"] {
+      padding-left: 15px !important;
     }
     
     .signature-preview .responsive-logo {
-      max-width: 90px !important;
+      max-width: 95px !important;
+    }
+    
+    .signature-preview td[style*="width: 490px"] {
+      width: 380px !important;
+      max-width: 380px !important;
     }
     
     /* Mobilde harita ikonu boyutu */
@@ -1182,28 +1187,37 @@
       width: 10px !important;
       height: 10px !important;
     }
+    
+    .w-full.max-w-6xl {
+      max-width: 95% !important;
+    }
   }
 
   @media (max-width: 480px) {
     .signature-preview {
-      transform: scale(0.75);
+      transform: scale(0.8);
     }
     
     .signature-preview table {
       font-size: 10px !important;
     }
     
-    .signature-preview td[style*="padding-right: 15px"] {
-      padding-right: 8px !important;
-      width: 85px !important;
+    .signature-preview td[style*="padding-right: 20px"] {
+      padding-right: 10px !important;
+      width: 90px !important;
     }
     
-    .signature-preview td[style*="padding-left: 15px"] {
-      padding-left: 8px !important;
+    .signature-preview td[style*="padding-left: 20px"] {
+      padding-left: 10px !important;
     }
     
     .signature-preview .responsive-logo {
       max-width: 80px !important;
+    }
+    
+    .signature-preview td[style*="width: 490px"] {
+      width: 320px !important;
+      max-width: 320px !important;
     }
     
     .grid.grid-cols-2 {
@@ -1220,15 +1234,24 @@
     .header h1 {
       font-size: 11px !important;
     }
+    
+    .w-full.max-w-6xl {
+      max-width: 100% !important;
+    }
   }
 
   @media (max-width: 360px) {
     .signature-preview {
-      transform: scale(0.65);
+      transform: scale(0.7);
     }
     
     .header h1 {
       font-size: 10px !important;
+    }
+    
+    .signature-preview td[style*="width: 490px"] {
+      width: 280px !important;
+      max-width: 280px !important;
     }
   }
 
@@ -1292,6 +1315,18 @@
     50% { transform: scale(0.98); }
     100% { transform: scale(1); }
   }
-</style> 
-
-
+  
+  /* UNVAN SATIRI İÇİN ÖZEL STİLLER */
+  .title-line {
+    max-width: 480px !important;
+    word-wrap: break-word !important;
+    white-space: normal !important;
+    line-height: 1.3 !important;
+  }
+  
+  .unit-line {
+    max-width: 480px !important;
+    word-wrap: break-word !important;
+    white-space: normal !important;
+  }
+</style>
