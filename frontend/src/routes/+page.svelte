@@ -129,7 +129,8 @@
     emailPrefix.trim() && // Prefix kontrolü
     displayTitle.trim() &&
     phoneText.trim() &&
-    locationId
+    locationId &&
+    (!showUnitSelect || (showUnitSelect && selectedUnitName.trim()))
   );
 
   function handleLocationChange() {
@@ -683,7 +684,7 @@
 		<div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
 			<!-- LEFT: FORM PANEL -->
 			<div
-				class="lg:col-span-5 p-3 lg:p-6 border-r border-white/5 bg-gradient-to-b from-white/5 to-transparent"
+				class="lg:col-span-5 py-2 px-3 lg:py-4 lg:px-6 border-r border-white/5 bg-gradient-to-b from-white/5 to-transparent"
 			>
 				<div class="mb-4 lg:mb-6 flex justify-between items-center">
 					<div>
@@ -745,9 +746,9 @@
 					</button>
 				</div>
 
-				<div class="space-y-3 lg:space-y-4">
+				<div class="space-y-1.5 lg:space-y-2">
 					<!-- Name Fields -->
-					<div class="grid grid-cols-2 gap-2.5 lg:gap-3">
+					<div class="grid grid-cols-2 gap-1.5 lg:gap-2">
 						<div>
 							<label class={labelStyle}>Ad</label>
 							<input bind:value={name} class={inputStyle} placeholder="Adınız" />
@@ -759,7 +760,7 @@
 					</div>
 
 					<!-- Email - Korumalı Profesyonel Alan -->
-					<div grid grid-cols-2 gap-2.5 lg:gap-3>
+					<div>
 						<label class={labelStyle}>E-Posta Adresi</label>
 						<div class="flex items-center group">
 							<!-- Sol Taraf: Kullanıcı Adı Girişi -->
@@ -769,9 +770,11 @@
 								class="{inputStyle} rounded-r-none border-r-0 text-right pr-1 focus:z-10"
 								placeholder="ad.soyad"
 							/>
-							
+
 							<!-- Sağ Taraf: Sabit Uzantı -->
-							<div class="h-[42px] flex items-center bg-white/10 border border-white/5 rounded-r-lg px-3 text-cyan-400 font-mono text-xs lg:text-sm select-none whitespace-nowrap">
+							<div
+								class="h-[42px] flex items-center bg-white/10 border border-white/5 rounded-r-lg px-3 text-cyan-400 font-mono text-xs lg:text-sm select-none whitespace-nowrap"
+							>
 								@{EMAIL_DOMAIN}
 							</div>
 						</div>
@@ -802,7 +805,7 @@
 							<div
 								class="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none"
 							>
-								<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<svg class="w-3.5 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path
 										stroke-linecap="round"
 										stroke-linejoin="round"
@@ -830,7 +833,7 @@
 					{#if showUnitSelect}
 						<div
 							transition:slide
-							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2.5"
+							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2"
 						>
 							<label class={labelStyle}>Birim</label>
 							<div class="relative">
