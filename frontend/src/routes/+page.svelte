@@ -380,8 +380,8 @@
           <a href="mailto:${email}" style="color: #06b6d4; text-decoration: none;">${email}</a>
         </div>
         
-        <!-- SOSYAL MEDYA -->
-        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+        <!-- SOSYAL MEDYA (GÜNCELLENDİ: width="auto") -->
+        <table cellpadding="0" cellspacing="0" border="0" width="auto" style="width: auto; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
           <tr>
             <td style="padding-right: 6px; padding-bottom: 0;">
               <a href="${SOCIAL.facebook}" target="_blank" style="text-decoration: none;">
@@ -1122,12 +1122,13 @@
                         >
                       </div>
 
-                      <!-- SOSYAL MEDYA İKONLARI -->
+                      <!-- SOSYAL MEDYA İKONLARI (GÜNCELLENDİ: class="social-table" ve width: auto) -->
                       <table
+                        class="social-table"
                         cellpadding="0"
                         cellspacing="0"
                         border="0"
-                        style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
+                        style="width: auto !important; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
                       >
                         <tbody>
                           <tr>
@@ -1516,6 +1517,18 @@
   }
 
   @media (max-width: 768px) {
+    /* SOSYAL MEDYA İÇİN ÖZEL AYAR: %100 genişliği engeller */
+    .signature-preview table.social-table {
+      width: auto !important;
+      min-width: 0 !important;
+      display: inline-table !important;
+    }
+    
+    .signature-preview table.social-table td {
+        display: table-cell !important;
+        width: auto !important;
+    }
+
     .grid.grid-cols-1.lg\:grid-cols-12 {
       display: flex;
       flex-direction: column;
@@ -1660,6 +1673,10 @@
   }
 
   @media (max-width: 480px) {
+    .signature-preview table.social-table {
+        width: auto !important;
+    }
+
     .signature-preview td[valign="middle"] {
       width: 28% !important;
     }
