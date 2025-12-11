@@ -322,20 +322,20 @@
     showNotificationMessage("Başarıyla çıkış yapıldı.", "info");
   }
 
-  // PROFESYONEL VE KURUMSAL İMZA KOPYALAMA
+  // PROFESYONEL VE KURUMSAL İMZA KOPYALAMA - SABİT 620PX GENİŞLİK
   function copySignature() {
     const signatureHTML = `
 <!-- YUNUS EMRE ENSTİTÜSÜ - KURUMSAL İMZA ŞABLONU -->
 <center>
-  <table cellpadding="0" cellspacing="0" border="0" width="620" style="min-width: 300px; max-width: 620px; width: 100%; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333333; line-height: 1.2; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;">
+  <table cellpadding="0" cellspacing="0" border="0" width="620" style="width: 620px !important; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333333; line-height: 1.2; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;">
     <tr>
-      <td width="130" valign="middle" style="width: 21%; max-width: 130px; padding: 0; border-right: 2px solid #0891b2; vertical-align: middle;">
+      <td width="130" valign="middle" style="width: 130px; padding: 0; border-right: 2px solid #0891b2; vertical-align: middle;">
         <a href="https://yee.org.tr" target="_blank" style="text-decoration: none;">
-          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" width="110" height="45" alt="Yunus Emre Enstitüsü" border="0" style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; max-width: 110px;" />
+          <img src="https://www.yee.org.tr/Signature/img/imza_01_yeni.png" width="110" height="45" alt="Yunus Emre Enstitüsü" border="0" style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
         </a>
       </td>
       
-      <td width="490" valign="top" style="width: 79%; max-width: 490px; padding-left: 20px; vertical-align: top;">
+      <td width="490" valign="top" style="width: 490px; padding-left: 20px; vertical-align: top;">
         <!-- AD SOYAD -->
         <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #164e63; line-height: 1.1; margin: 0; padding: 0 0 2px 0;">
           ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
@@ -380,8 +380,8 @@
           <a href="mailto:${email}" style="color: #06b6d4; text-decoration: none;">${email}</a>
         </div>
         
-        <!-- SOSYAL MEDYA (GÜNCELLENDİ: width="auto") -->
-        <table cellpadding="0" cellspacing="0" border="0" width="auto" style="width: auto; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
+        <!-- SOSYAL MEDYA (SABİT GENİŞLİK) -->
+        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
           <tr>
             <td style="padding-right: 6px; padding-bottom: 0;">
               <a href="${SOCIAL.facebook}" target="_blank" style="text-decoration: none;">
@@ -1122,13 +1122,13 @@
                         >
                       </div>
 
-                      <!-- SOSYAL MEDYA İKONLARI (GÜNCELLENDİ: class="social-table" ve width: auto) -->
+                      <!-- SOSYAL MEDYA İKONLARI -->
                       <table
                         class="social-table"
                         cellpadding="0"
                         cellspacing="0"
                         border="0"
-                        style="width: auto !important; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
+                        style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
                       >
                         <tbody>
                           <tr>
