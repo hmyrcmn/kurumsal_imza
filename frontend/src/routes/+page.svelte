@@ -1523,7 +1523,6 @@
       min-width: 0 !important;
       display: inline-table !important;
     }
-    
     .signature-preview table.social-table td {
         display: table-cell !important;
         width: auto !important;
