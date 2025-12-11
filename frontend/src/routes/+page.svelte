@@ -131,6 +131,7 @@
     phoneText.trim() &&
     locationId &&
     (!showUnitSelect || (showUnitSelect && selectedUnitName.trim()))
+    
   );
 
   function handleLocationChange() {
