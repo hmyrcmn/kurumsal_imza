@@ -1105,7 +1105,8 @@
                           / {extension}
                         {/if}
                         {#if faxText}
-                          <span style="color: #cbd5e1;"> | </span><span
+                          <span style="color: #cbd5e1;"> |&nbsp; </span>
+                          <span
                             style="color: #0891b2; font-weight: 600;">Faks:</span
                           >
                           {faxText}
