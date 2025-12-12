@@ -2,6 +2,62 @@
   import { onMount } from 'svelte';
   import { fade, slide, scale } from 'svelte/transition';
 
+  // --- YENİ EKLENEN KISIM BAŞLANGIÇ ---
+  import { enhance } from '$app/forms'; // Form işlemi için gerekli
+
+  export let form; // Serverdan gelen cevabı tutar
+
+  // Server'dan LDAP cevabı gelince çalışacak kısım
+  $: if (form?.success && form?.isLdap) {
+      const u = form.ldapUser;
+      
+      // Senin mevcut fonksiyonlarını kullanarak verileri işletiyoruz
+      name = formatNameStandard(u.name);
+      surname = formatSurnameStandard(u.surname);
+      
+      // Email Prefix ayarı
+      if (u.email.includes('@')) {
+          emailPrefix = u.email.split('@')[0];
+      } else {
+          emailPrefix = u.email;
+      }
+      isEmailEdited = true;
+
+      // Unvan Eşleştirme (Senin listende var mı diye bakar)
+      if (u.title) {
+          const foundTitle = jobTitlesList.find(j => j.titleTR.toLowerCase() === u.title.toLowerCase());
+          if (foundTitle) {
+              selectedTitleId = foundTitle.id;
+          } else {
+              // Yoksa "Diğer" seçip elle yazdırır
+              selectedTitleId = 'other';
+              customTitleInput = u.title;
+          }
+      }
+
+      // Birim Eşleştirme
+      if (u.unit) {
+          if (!unitsList.includes(u.unit)) {
+              unitsList = [...unitsList, u.unit];
+          }
+          selectedUnitName = u.unit;
+      }
+
+      // Telefon
+      if (u.phone) phoneText = u.phone;
+
+      // Modalı kapat ve mesaj ver
+      showLogin = false;
+      showNotificationMessage("✓ Bilgiler Kurumsal LDAP ile getirildi!", "success");
+  }
+
+  // Hata varsa göster
+  $: if (form?.ldapError) {
+      showNotificationMessage(form.ldapError, "error");
+      isLoading = false;
+  }
+  // --- YENİ EKLENEN KISIM BİTİŞ ---
+
   // --- 1. AYARLAR ---
   const API_URL = "http://localhost:1337"; 
   
@@ -1398,6 +1454,70 @@
             <span>GİRİŞ YAP</span>
           {/if}
         </button>
+
+         <!-- AYRAÇ ÇİZGİSİ -->
+        <div class="my-5 flex items-center gap-2 opacity-50">
+           <div class="h-px bg-white/20 flex-1"></div>
+           <span class="text-[10px] text-white font-light tracking-widest">VEYA</span>
+           <div class="h-px bg-white/20 flex-1"></div>
+        </div>
+
+        <!-- YENİ LDAP FORMU -->
+        <form 
+            method="POST" 
+            action="?/ldapLogin" 
+            use:enhance={() => {
+                isLoading = true; 
+                return async ({ update }) => {
+                    isLoading = false; 
+                    update(); 
+                };
+            }}
+        >
+            <div class="mb-4 text-center">
+               <h4 class="text-xs font-medium text-cyan-400">Kurumsal Giriş (LDAP)</h4>
+               <p class="text-[9px] text-white/40">Şirket bilgisayar şifrenizle</p>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Kullanıcı Adı -->
+                <div>
+                    <input
+                        type="text"
+                        name="ldapEmail"
+                        placeholder="kullanici.adi"
+                        class="w-full bg-black/30 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/50 focus:border-cyan-500/30 transition-all duration-300 text-sm"
+                        required
+                    />
+                </div>
+
+                <!-- Şifre -->
+                <div>
+                    <input
+                        type="password"
+                        name="ldapPassword"
+                        placeholder="Kurumsal Şifre"
+                        class="w-full bg-black/30 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/50 focus:border-cyan-500/30 transition-all duration-300 text-sm"
+                        required
+                    />
+                </div>
+            </div>
+
+            <!-- LDAP Butonu -->
+            <button
+                type="submit"
+                disabled={isLoading}
+                class="w-full mt-4 py-2.5 bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 border border-white/10 text-white font-medium rounded-lg transition-all duration-300 shadow-lg flex items-center justify-center gap-2 text-sm"
+            >
+                {#if isLoading}
+                    <span>Kontrol Ediliyor...</span>
+                {:else}
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    <span>Bilgileri Getir</span>
+                {/if}
+            </button>
+        </form>
+
       </div>
     </div>
   {/if}
