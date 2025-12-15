@@ -1196,7 +1196,7 @@
                                 style="text-decoration: none;"
                               >
                                 <img
-                                  src="https://i.ibb.co/GvKg09zZ/facebook-1.png"
+                                  src="https://i.ibb.co/JjgtvRPG/facebook.png"
                                   width="16"
                                   height="16"
                                   alt="Facebook"
@@ -1211,7 +1211,7 @@
                                 style="text-decoration: none;"
                               >
                                 <img
-                                  src="https://i.ibb.co/hFWYpgNK/twitter-1.png"
+                                  src="https://i.ibb.co/Q7QwvcmG/twitter.png"
                                   width="16"
                                   height="16"
                                   alt="Twitter"
@@ -1226,7 +1226,7 @@
                                 style="text-decoration: none;"
                               >
                                 <img
-                                  src="https://i.ibb.co/0R9FRHjc/instagram-1.png"
+                                  src="https://i.ibb.co/PvsjHgcT/instagram.png"
                                   width="16"
                                   height="16"
                                   alt="Instagram"
@@ -1241,7 +1241,7 @@
                                 style="text-decoration: none;"
                               >
                                 <img
-                                  src="https://i.ibb.co/0yB3DpBg/youtube-1.png"
+                                  src="https://i.ibb.co/6CYH4B0/youtube.png"
                                   width="16"
                                   height="16"
                                   alt="Youtube"
@@ -1256,7 +1256,7 @@
                                 style="text-decoration: none;"
                               >
                                 <img
-                                  src="https://i.ibb.co/8gHYJ0V4/flickr-1.png"
+                                  src="https://i.ibb.co/C3bbQ5FT/flickr.png"
                                   width="16"
                                   height="16"
                                   alt="Flickr"
