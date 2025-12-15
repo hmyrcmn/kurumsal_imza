@@ -1,0 +1,45 @@
+{
+  "kind": "singleType",
+  "collectionName": "signature_settings",
+  "info": {
+    "singularName": "signature-setting",
+    "pluralName": "signature-settings",
+    "displayName": "SignatureSetting"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "emailDomain": {
+      "type": "string"
+    },
+    "mapIconUrl": {
+      "type": "string"
+    },
+    "webUrl": {
+      "type": "string"
+    },
+    "facebookUrl": {
+      "type": "string"
+    },
+    "twitterUrl": {
+      "type": "string"
+    },
+    "instagramUrl": {
+      "type": "string"
+    },
+    "youtubeUrl": {
+      "type": "string"
+    },
+    "flickrUrl": {
+      "type": "string"
+    },
+    "triggerKeywords": {
+      "type": "text"
+    },
+    "defaultUnits": {
+      "type": "json"
+    }
+  }
+}

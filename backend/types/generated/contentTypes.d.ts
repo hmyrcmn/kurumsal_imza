@@ -496,6 +496,44 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiSignatureSettingSignatureSetting
+  extends Struct.SingleTypeSchema {
+  collectionName: 'signature_settings';
+  info: {
+    displayName: 'SignatureSetting';
+    pluralName: 'signature-settings';
+    singularName: 'signature-setting';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    defaultUnits: Schema.Attribute.JSON;
+    emailDomain: Schema.Attribute.String;
+    facebookUrl: Schema.Attribute.String;
+    flickrUrl: Schema.Attribute.String;
+    instagramUrl: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::signature-setting.signature-setting'
+    > &
+      Schema.Attribute.Private;
+    mapIconUrl: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    triggerKeywords: Schema.Attribute.Text;
+    twitterUrl: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    webUrl: Schema.Attribute.String;
+    youtubeUrl: Schema.Attribute.String;
+  };
+}
+
 export interface ApiSignatureSignature extends Struct.CollectionTypeSchema {
   collectionName: 'signatures';
   info: {
@@ -1078,6 +1116,7 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::job-title.job-title': ApiJobTitleJobTitle;
       'api::location.location': ApiLocationLocation;
+      'api::signature-setting.signature-setting': ApiSignatureSettingSignatureSetting;
       'api::signature.signature': ApiSignatureSignature;
       'api::unit.unit': ApiUnitUnit;
       'plugin::content-releases.release': PluginContentReleasesRelease;
