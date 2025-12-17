@@ -515,6 +515,11 @@ export interface ApiSignatureSettingSignatureSetting
     emailDomain: Schema.Attribute.String;
     facebookUrl: Schema.Attribute.String;
     flickrUrl: Schema.Attribute.String;
+    iconFacebookUrl: Schema.Attribute.String;
+    iconFlickrUrl: Schema.Attribute.String;
+    iconInstagramUrl: Schema.Attribute.String;
+    iconTwitterUrl: Schema.Attribute.String;
+    iconYoutubeUrl: Schema.Attribute.String;
     instagramUrl: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -522,6 +527,7 @@ export interface ApiSignatureSettingSignatureSetting
       'api::signature-setting.signature-setting'
     > &
       Schema.Attribute.Private;
+    mainLogoUrl: Schema.Attribute.String;
     mapIconUrl: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     triggerKeywords: Schema.Attribute.Text;

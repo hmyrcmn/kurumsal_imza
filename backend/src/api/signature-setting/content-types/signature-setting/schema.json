@@ -40,6 +40,24 @@
     },
     "defaultUnits": {
       "type": "json"
+    },
+    "mainLogoUrl": {
+      "type": "string"
+    },
+    "iconFacebookUrl": {
+      "type": "string"
+    },
+    "iconTwitterUrl": {
+      "type": "string"
+    },
+    "iconInstagramUrl": {
+      "type": "string"
+    },
+    "iconYoutubeUrl": {
+      "type": "string"
+    },
+    "iconFlickrUrl": {
+      "type": "string"
     }
   }
 }
