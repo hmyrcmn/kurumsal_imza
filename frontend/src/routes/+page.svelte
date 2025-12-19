@@ -334,132 +334,118 @@
   }
 
   // --- DÜZELTİLDİ: KOPYALAMA FONKSİYONU (DİNAMİK VERİLERLE) ---
-  function copySignature() {
+
+  async function copySignature() {
+    const color = "#0891b2"; 
+    const webLink = config.social.web.startsWith('http') ? config.social.web : 'https://' + config.social.web;
+    
+    // Logonun ana boyutları (128x184)
+    const logoW = 128;
+    const logoH = 184;
+
     const signatureHTML = `
-<!-- YUNUS EMRE ENSTİTÜSÜ - KURUMSAL İMZA ŞABLONU -->
-<center>
-  <table cellpadding="0" cellspacing="0" border="0" width="620" style="width: 620px !important; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333333; line-height: 1.2; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;">
-    <tbody>
+<!--[if gte mso 9]>
+<xml>
+  <o:OfficeDocumentSettings>
+    <o:AllowPNG/>
+    <o:PixelsPerInch>96</o:PixelsPerInch>
+  </o:OfficeDocumentSettings>
+</xml>
+<![endif]-->
+<table cellpadding="0" cellspacing="0" border="0" width="620" style="width: 620px; font-family: 'Segoe UI', Arial, sans-serif; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff; table-layout: fixed;">
+  <tbody>
     <tr>
-      <td width="130" valign="middle" style="width: 130px; padding: 0; border-right: 2px solid #0891b2; vertical-align: middle;">
-        <a href="https://${config.social.web}" target="_blank" style="text-decoration: none;">
-          <img src="${config.mainLogo}" width="110" height="45" alt="Yunus Emre Enstitüsü" border="0" style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
+      <!-- LOGO HÜCRESİ: Üstten kırpılmaması için padding-top ve padding-bottom eklendi -->
+      <td valign="middle" align="center" width="${logoW + 12}" style="width: ${logoW + 12}px; padding: 15px 0 15px 0; vertical-align: middle; line-height: 100%; mso-line-height-rule: exactly;">
+        <a href="${webLink}" target="_blank" style="text-decoration: none; border: 0; display: block;">
+          <img 
+            src="${config.mainLogo}" 
+            width="${logoW}" 
+            height="${logoH}" 
+            alt="YEE" 
+            border="0" 
+            style="display: block; width: ${logoW}px; height: ${logoH}px; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" 
+          />
         </a>
       </td>
-      
-      <td width="490" valign="top" style="width: 490px; padding-left: 20px; vertical-align: top;">
-        <!-- AD SOYAD -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #164e63; line-height: 1.1; margin: 0; padding: 0 0 2px 0;">
-          ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
-        </div>
+
+      <!-- DİKEY ÇİZGİ -->
+      <td width="2" bgcolor="${color}" style="width: 2px; font-size: 1px; line-height: ${logoH}px; background-color: ${color}; border-collapse: collapse;">&nbsp;</td>
+
+      <!-- BİLGİ ALANI: Logoyla tam ortalı durması için valign="middle" yapıldı -->
+      <td valign="middle" style="padding-left: 20px; vertical-align: middle; border-collapse: collapse;">
         
-        <!-- UNVAN -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #0891b2; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 3px 0;">
-          ${displayTitle || 'Unvan'}
-        </div>
-        
-        <!-- BİRİM -->
-        ${selectedUnitName ? `
-        <div style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;">
-          ${selectedUnitName}
-        </div>
-        ` : ''}
-        
-        <!-- AYRAÇ ÇİZGİSİ -->
-        <div style="border-top: 1px solid #e2e8f0; height: 1px; margin: 0 0 6px 0; padding: 0;"></div>
-        
-        <!-- ADRES -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.4; margin-bottom: 6px;">
-          <span style="color: #0891b2; font-weight: 600;">Adres:</span>
-          ${addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
-          ${addressText ? `
-          <a href="${mapsUrl}" target="_blank" style="text-decoration: none; display: inline-block; vertical-align: middle; margin-left: 2px;">
-            <img src="${config.mapIcon}" width="10" height="10" alt="Harita" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; vertical-align: middle;" />
-          </a>
-          ` : ''}
-        </div>
-        
-        <!-- İLETİŞİM BİLGİLERİ -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.5; margin-bottom: 8px;">
-          <span style="color: #0891b2; font-weight: 600;">Tel:</span>
-          ${phoneText || 'Telefon'} ${extension ? `/ ${extension}` : ''}
-          ${faxText ? ` <span style="color: #cbd5e1;">|</span> <span style="color: #0891b2; font-weight: 600;">Faks:</span> ${faxText}` : ''}
-          <br />
-          <span style="color: #0891b2; font-weight: 600;">Web:</span>
-          <a href="https://${config.social.web}" style="color: #06b6d4; text-decoration: none;">${config.social.web}</a>
-          <span style="color: #cbd5e1;"> | </span>
-          <span style="color: #0891b2; font-weight: 600;">E-Posta:</span>
-          <a href="mailto:${email}" style="color: #06b6d4; text-decoration: none;">${email}</a>
-        </div>
-        
-        <!-- SOSYAL MEDYA (DİNAMİK İKONLAR) -->
-        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
-          <tbody>
+        <!-- İSİM VE UNVAN TABLOSU -->
+        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
           <tr>
-            <td style="padding-right: 6px; padding-bottom: 0;">
-              <a href="${config.social.facebook}" target="_blank" style="text-decoration: none;">
-                <img src="${config.icons.facebook}" width="16" height="16" alt="Facebook" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
-              </a>
-            </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
-              <a href="${config.social.twitter}" target="_blank" style="text-decoration: none;">
-                <img src="${config.icons.twitter}" width="16" height="16" alt="Twitter" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
-              </a>
-            </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
-              <a href="${config.social.instagram}" target="_blank" style="text-decoration: none;">
-                <img src="${config.icons.instagram}" width="16" height="16" alt="Instagram" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
-              </a>
-            </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
-              <a href="${config.social.youtube}" target="_blank" style="text-decoration: none;">
-                <img src="${config.icons.youtube}" width="16" height="16" alt="Youtube" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
-              </a>
-            </td>
-            <td style="padding-bottom: 0;">
-              <a href="${config.social.flickr}" target="_blank" style="text-decoration: none;">
-                <img src="${config.icons.flickr}" width="16" height="16" alt="Flickr" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
-              </a>
+            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: bold; color: #164e63; line-height: 1.2; padding-bottom: 2px;">
+              ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
             </td>
           </tr>
-          </tbody>
+          <tr>
+            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: ${color}; font-weight: 600; line-height: 1.2; padding-bottom: 4px;">
+              ${displayTitle || 'Unvan'}
+            </td>
+          </tr>
+          ${selectedUnitName ? `
+          <tr>
+            <td style="font-family: 'Calibri', Arial, sans-serif; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.2; padding-bottom: 10px;">
+              ${selectedUnitName}
+            </td>
+          </tr>
+          ` : '<tr><td height="8" style="font-size:1px; line-height:1px;">&nbsp;</td></tr>'}
         </table>
+        
+        <!-- YATAY AYRAÇ -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+          <tr><td height="1" bgcolor="#e2e8f0" style="height: 1px; font-size: 1px; line-height: 1px; background-color: #e2e8f0;">&nbsp;</td></tr>
+          <tr><td height="10" style="height: 10px; font-size: 1px; line-height: 10px;">&nbsp;</td></tr>
+        </table>
+        
+        <!-- İLETİŞİM TABLOSU -->
+        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+          <tr>
+            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.4; padding-bottom: 6px;">
+              <strong style="color: ${color};">Adres:</strong> ${addressText ? addressText.replace(/\n/g, ' ') : 'Lokasyon seçiniz'}
+            </td>
+          </tr>
+          <tr>
+            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; padding-bottom: 12px;">
+              <strong style="color: ${color};">Tel:</strong> ${phoneText || 'Telefon'} ${extension ? `/ ${extension}` : ''} | 
+              <strong style="color: ${color};">Web:</strong> <a href="${webLink}" style="color: #06b6d4; text-decoration: none;">${config.social.web}</a>
+              <br />
+              <strong style="color: ${color};">E-Posta:</strong> <a href="mailto:${email}" style="color: #06b6d4; text-decoration: none;">${email}</a>
+            </td>
+          </tr>
+        </table>
+        
+        <!-- SOSYAL MEDYA -->
+        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+          <tr>
+            <td style="padding-right: 8px;"><a href="${config.social.facebook}" target="_blank"><img src="${config.icons.facebook}" width="18" height="18" border="0" style="display: block; width: 18px; height: 18px;" /></a></td>
+            <td style="padding-right: 8px;"><a href="${config.social.twitter}" target="_blank"><img src="${config.icons.twitter}" width="18" height="18" border="0" style="display: block; width: 18px; height: 18px;" /></a></td>
+            <td style="padding-right: 8px;"><a href="${config.social.instagram}" target="_blank"><img src="${config.icons.instagram}" width="18" height="18" border="0" style="display: block; width: 18px; height: 18px;" /></a></td>
+            <td style="padding-right: 8px;"><a href="${config.social.youtube}" target="_blank"><img src="${config.icons.youtube}" width="18" height="18" border="0" style="display: block; width: 18px; height: 18px;" /></a></td>
+            <td><a href="${config.social.flickr}" target="_blank"><img src="${config.icons.flickr}" width="18" height="18" border="0" style="display: block; width: 18px; height: 18px;" /></a></td>
+          </tr>
+        </table>
+
       </td>
     </tr>
-    </tbody>
-  </table>
-</center>`;
+  </tbody>
+</table>`.trim();
 
-    const tempElement = document.createElement('div');
-    tempElement.innerHTML = signatureHTML;
-    document.body.appendChild(tempElement);
-    const range = document.createRange();
-    range.selectNode(tempElement);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
     try {
-      const successful = document.execCommand('copy');
-      if (successful) {
+      if (window.ClipboardItem) {
+        const blob = new Blob([signatureHTML], { type: "text/html" });
+        const item = new ClipboardItem({ "text/html": blob });
+        await navigator.clipboard.write([item]);
         copied = true;
-        showNotificationMessage("✓ İmza başarıyla kopyalandı! Outlook'a yapıştırabilirsiniz.", "success");
-        const copyBtn = document.querySelector('.copy-btn');
-        if (copyBtn) {
-          copyBtn.classList.add('copied-animation');
-          setTimeout(() => {
-            copyBtn.classList.remove('copied-animation');
-          }, 2000);
-        }
-        setTimeout(() => copied = false, 2500);
-      } else {
-        showNotificationMessage("Kopyalama başarısız. Lütfen tekrar deneyin.", "error");
+        showNotificationMessage("✓ İmza (Tam Hizalanmış) kopyalandı!", "success");
+        setTimeout(() => (copied = false), 2500);
       }
     } catch (err) {
-      console.error('Kopyalama hatası:', err);
-      showNotificationMessage("Kopyalama sırasında bir hata oluştu.", "error");
-    } finally {
-      selection.removeAllRanges();
-      document.body.removeChild(tempElement);
+      showNotificationMessage("Kopyalama hatası.", "error");
     }
   }
 
