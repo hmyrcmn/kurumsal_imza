@@ -360,7 +360,7 @@
         
         <!-- BİRİM -->
         ${selectedUnitName ? `
-        <div style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 11px; color: #334155; font-weight: 500; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;">
+        <div style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;">
           ${selectedUnitName}
         </div>
         ` : ''}
@@ -369,7 +369,7 @@
         <div style="border-top: 1px solid #e2e8f0; height: 1px; margin: 0 0 6px 0; padding: 0;"></div>
         
         <!-- ADRES -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.4; margin-bottom: 6px;">
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.0; margin-bottom: 4px;">
           <span style="color: #0891b2; font-weight: 600;">Adres:</span>
           ${addressText ? addressText.replace(/\n/g, '<br/>') : 'Lokasyon seçiniz'}
           ${addressText ? `
@@ -380,7 +380,7 @@
         </div>
         
         <!-- İLETİŞİM BİLGİLERİ -->
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.5; margin-bottom: 8px;">
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.0; margin-bottom: 8px;">
           <span style="color: #0891b2; font-weight: 600;">Tel:</span>
           ${phoneText || 'Telefon'} ${extension ? `/ ${extension}` : ''}
           ${faxText ? ` <span style="color: #cbd5e1;">|</span> <span style="color: #0891b2; font-weight: 600;">Faks:</span> ${faxText}` : ''}
@@ -396,22 +396,22 @@
         <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;">
           <tbody>
           <tr>
-            <td style="padding-right: 6px; padding-bottom: 0;">
+            <td style="padding-right: 4px; padding-bottom: 0;">
               <a href="${config.social.facebook}" target="_blank" style="text-decoration: none;">
                 <img src="${config.icons.facebook}" width="16" height="16" alt="Facebook" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
               </a>
             </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
+            <td style="padding-right: 4px; padding-bottom: 0;">
               <a href="${config.social.twitter}" target="_blank" style="text-decoration: none;">
                 <img src="${config.icons.twitter}" width="16" height="16" alt="Twitter" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
               </a>
             </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
+            <td style="padding-right: 4px; padding-bottom: 0;">
               <a href="${config.social.instagram}" target="_blank" style="text-decoration: none;">
                 <img src="${config.icons.instagram}" width="16" height="16" alt="Instagram" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
               </a>
             </td>
-            <td style="padding-right: 6px; padding-bottom: 0;">
+            <td style="padding-right: 4px; padding-bottom: 0;">
               <a href="${config.social.youtube}" target="_blank" style="text-decoration: none;">
                 <img src="${config.icons.youtube}" width="16" height="16" alt="Youtube" border="0" style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;" />
               </a>
@@ -883,7 +883,7 @@
 											<!-- BİRİM -->
 											{#if selectedUnitName}
 												<div
-													style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 11px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;"
+													style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;"
 												>
 													{selectedUnitName}
 												</div>
@@ -898,7 +898,7 @@
 
 											<!-- ADRES ALANI -->
 											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.4; margin-bottom: 6px;"
+												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.0; margin-bottom: 6px;"
 											>
 												<span style="color: #0891b2; font-weight: 600;">Adres:</span>
 												{#if addressText}
@@ -927,7 +927,7 @@
 
 											<!-- İLETİŞİM BİLGİLERİ -->
 											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.5; margin-bottom: 8px;"
+												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.0; margin-bottom: 8px;"
 											>
 												<span style="color: #0891b2; font-weight: 600;">Tel:</span>
 												{phoneText || 'Telefon'}
@@ -962,7 +962,7 @@
 											>
 												<tbody>
 													<tr>
-														<td style="padding-right: 6px; padding-bottom: 0;">
+														<td style="padding-right: 4px; padding-bottom: 0;">
 															<a
 																href={config.social.facebook}
 																target="_blank"
@@ -977,7 +977,7 @@
 																/>
 															</a>
 														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
+														<td style="padding-right: 4px; padding-bottom: 0;">
 															<a
 																href={config.social.twitter}
 																target="_blank"
@@ -992,7 +992,7 @@
 																/>
 															</a>
 														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
+														<td style="padding-right: 4px; padding-bottom: 0;">
 															<a
 																href={config.social.instagram}
 																target="_blank"
@@ -1007,7 +1007,7 @@
 																/>
 															</a>
 														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
+														<td style="padding-right: 4px; padding-bottom: 0;">
 															<a
 																href={config.social.youtube}
 																target="_blank"
