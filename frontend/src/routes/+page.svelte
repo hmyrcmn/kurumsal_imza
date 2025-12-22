@@ -21,16 +21,14 @@
           youtube: "https://www.youtube.com/user/yeeorgtr",
           flickr: "https://www.flickr.com/photos/yeeorgtr/albums/"
       },
-	  icons: {
-  youtube:  "https://i.ibb.co/xt0D3qqD/youtube-removebg-preview.png",
-  facebook: "https://i.ibb.co/21MtbQcS/facebook-removebg-preview.png",
-  instagram:"https://i.ibb.co/99WR4nV9/instagram-removebg-preview.png",
-  flickr:   "https://i.ibb.co/NdDM5Kp2/flickr-removebg-preview.png",
-  twitter:  "https://i.ibb.co/TxZ7srPy/twitter-removebg-preview.png"
+icons: {
+  facebook: "https://i.ibb.co/5x613h83/facebook-removebg-preview.png",
+  twitter: "https://i.ibb.co/7JZB7LqY/twitter-removebg-preview.png",
+  instagram: "https://i.ibb.co/QFtMG9YR/instagram-removebg-preview.png",
+  youtube: "https://i.ibb.co/xtr1MpGd/youtube-removebg-preview.png",
+  flickr: "https://i.ibb.co/qYS8rcvx/flickr-removebg-preview.png"
 }
-	  ,
-
-
+,
 
       triggerKeywords: [
         "Danışman", "Büro Personeli", "Uzman", "Koordinatör", 
@@ -179,13 +177,14 @@
                     youtube: attrs.youtubeUrl || config.social.youtube,
                     flickr: attrs.flickrUrl || config.social.flickr
                 },
-                icons: {
-                    facebook: attrs.facebookIconUrl || config.icons.facebook,
-                    twitter: attrs.twitterIconUrl || config.icons.twitter,
-                    instagram: attrs.instagramIconUrl || config.icons.instagram,
-                    youtube: attrs.youtubeIconUrl || config.icons.youtube,
-                    flickr: attrs.flickrIconUrl || config.icons.flickr  
-                },
+              icons: {
+  youtube:   "https://i.ibb.co/xqHrQF9j/youtube-removebg-preview.png",
+  facebook:  "https://i.ibb.co/JZXGTQw/facebook-removebg-preview.png",
+  instagram: "https://i.ibb.co/q2t8DFj/instagram-removebg-preview.png",
+  flickr:    "https://i.ibb.co/cKqVQSJD/flickr-removebg-preview.png",
+  twitter:   "https://i.ibb.co/DPjGpkPR/twitter-removebg-preview.png"
+}
+,
                 // Virgülle ayrılmış string gelirse array'e çevir
                 triggerKeywords: attrs.triggerKeywords ? attrs.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
                 defaultUnits: attrs.defaultUnits || config.defaultUnits
@@ -337,118 +336,29 @@
   }
 
   // --- DÜZELTİLDİ: KOPYALAMA FONKSİYONU (DİNAMİK VERİLERLE) ---
-// --- DÜZELTİLDİ: KOPYALAMA FONKSİYONU (LOGO VE İÇERİK AYNI YÜKSEKLİKTE) ---
+// --- TÜM PLATFORMLARDA BİREBİR AYNI GÖRÜNEN KURUMSAL İMZA ---
+// --- YANITLAMADA BOŞLUK OLUŞTURMAYAN KURUMSAL İMZA ---
+// --- OUTLOOK 2016 BOŞLUK SORUNU TAMAMEN ÇÖZÜLMÜŞ İMZA ---
+// --- TÜM PLATFORMLARDA AYNI GÖRÜNEN HİBRİT İMZA ---
+// --- BROWSER & DESKTOP HER YER AYNI İMZA ---
 async function copySignature() {
     const color = "#0891b2"; 
     const webLink = config.social.web.startsWith('http') ? config.social.web : 'https://' + config.social.web;
     
-    // Ana Logo Boyutları
-    const logoW = 128;
-    const logoH = 184;
-
-    const signatureHTML = `
-<!--[if gte mso 9]>
-<xml>
-  <o:OfficeDocumentSettings>
-    <o:AllowPNG/>
-    <o:PixelsPerInch>96</o:PixelsPerInch>
-  </o:OfficeDocumentSettings>
-</xml>
-<![endif]-->
-<table cellpadding="0" cellspacing="0" border="0" width="600" style="width: 600px; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; table-layout: fixed;">
-  <tbody>
-    <tr>
-      <!-- SOL: LOGO -->
-      <td valign="top" width="${logoW}" style="width: ${logoW}px; padding: 0; margin: 0; vertical-align: top;">
-        <a href="${webLink}" target="_blank" style="text-decoration: none;">
-          <img 
-            src="${config.mainLogo}" 
-            width="${logoW}" 
-            height="${logoH}" 
-            alt="YEE" 
-            border="0" 
-            style="display: block; width: ${logoW}px; height: ${logoH}px; border: 0; outline: none; -ms-interpolation-mode: bicubic;" 
-          />
-        </a>
-      </td>
-
-      <!-- SAĞ: İÇERİK (Dikey çizgi border-left ile sabitlendi) -->
-      <td valign="top" style="border-left: 2px solid ${color}; padding: 0 0 0 20px; margin: 0; vertical-align: top; mso-line-height-rule: exactly;">
-        
-        <!-- İSİM VE UNVAN -->
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width: 100%; border-collapse: collapse;">
-          <tr>
-            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 19px; font-weight: bold; color: #164e63; line-height: 22px; padding: 0; mso-line-height-rule: exactly;">
-              ${formattedName || 'Ad'} <span style="text-transform: uppercase;">${formattedSurname || 'SOYAD'}</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: ${color}; font-weight: 600; line-height: 18px; padding: 2px 0 12px 0; mso-line-height-rule: exactly;">
-              ${displayTitle || 'Unvan'}
-            </td>
-          </tr>
-        </table>
-        
-        <!-- YATAY ÇİZGİ VE İLETİŞİM (Birlikte kilitlendi) -->
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width: 100%; border-collapse: collapse; border-top: 1px solid #e2e8f0;">
-          <tr>
-            <td height="12" style="height: 12px; font-size: 1px; line-height: 12px;">&nbsp;</td>
-          </tr>
-          <tr>
-            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 15px; padding-bottom: 4px;">
-              <strong style="color: ${color};">Adres:</strong> ${addressText ? addressText.replace(/\n/g, ' ') : 'Ankara, Türkiye'}
-            </td>
-          </tr>
-          <tr>
-            <td style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 18px; padding-bottom: 15px;">
-              <strong style="color: ${color};">Tel:</strong> ${phoneText || '+90'} ${extension ? `/ ${extension}` : ''} | <strong style="color: ${color};">Web:</strong> <a href="${webLink}" style="color: #0891b2; text-decoration: none;">${config.social.web}</a><br />
-              <strong style="color: ${color};">E-Posta:</strong> <a href="mailto:${email}" style="color: #0891b2; text-decoration: none;">${email}</a>
-            </td>
-          </tr>
-        </table>
-        
-        <!-- SOSYAL MEDYA (Word & Outlook Garantili Görünüm) -->
-        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-          <tr>
-            <td width="24" style="width: 24px; padding-right: 4px; vertical-align: middle;">
-              <a href="${config.social.facebook}" target="_blank"><img src="${config.icons.facebook}" width="18" height="18" border="0" style="display: inline-block; vertical-align: middle; outline: none;" alt="FB" /></a>
-            </td>
-            <td width="24" style="width: 24px; padding-right: 4px; vertical-align: middle;">
-              <a href="${config.social.twitter}" target="_blank"><img src="${config.icons.twitter}" width="18" height="18" border="0" style="display: inline-block; vertical-align: middle; outline: none;" alt="TW" /></a>
-            </td>
-            <td width="24" style="width: 24px; padding-right: 4px; vertical-align: middle;">
-              <a href="${config.social.instagram}" target="_blank"><img src="${config.icons.instagram}" width="18" height="18" border="0" style="display: inline-block; vertical-align: middle; outline: none;" alt="IG" /></a>
-            </td>
-            <td width="24" style="width: 24px; padding-right: 4px; vertical-align: middle;">
-              <a href="${config.social.youtube}" target="_blank"><img src="${config.icons.youtube}" width="18" height="18" border="0" style="display: inline-block; vertical-align: middle; outline: none;" alt="YT" /></a>
-            </td>
-            <td width="24" style="width: 24px; vertical-align: middle;">
-              <a href="${config.social.flickr}" target="_blank"><img src="${config.icons.flickr}" width="18" height="18" border="0" style="display: inline-block; vertical-align: middle; outline: none;" alt="FL" /></a>
-            </td>
-          </tr>
-        </table>
-
-      </td>
-    </tr>
-  </tbody>
-</table>`.trim();
+    // YANITLAMADA BOŞLUK EKLENMESINI TAMAMEN ÖNLEYEN YAPISI
+    // - Tüm inline CSS'ler tek satırda
+    // - Margin/padding değerleri kesin kontrol altında
+    // - Reply separator'ın üstüne yapışık imza
+    const signatureHTML = `<!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]--><!--[if mso]><table cellpadding="0" cellspacing="0" border="0" width="100%" style="mso-hide:all;"><tr><td style="padding:0;margin:0;font-size:0;line-height:0;mso-line-height-rule:exactly;"></td></tr></table><![endif]--><div style="margin:0;padding:0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="font-family:Arial,sans-serif;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;margin:0;padding:0;"><tr><td width="100" valign="top" style="width:100px;padding:0 10px 0 0;margin:0;vertical-align:top;border-right:2px solid ${color};"><a href="${webLink}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.mainLogo}" alt="YEE" width="90" height="128" border="0" style="display:block;width:90px;height:128px;border:0;margin:0;padding:0;outline:none;"/></a></td><td width="15" style="width:15px;padding:0;margin:0;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td><td width="385" valign="top" style="width:385px;padding:0;margin:0;vertical-align:top;"><table cellpadding="0" cellspacing="0" border="0" width="385" role="presentation" style="width:385px;border-collapse:collapse;margin:0;padding:0;"><tr><td style="padding:0 0 2px 0;margin:0;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#164e63;line-height:20px;mso-line-height-rule:exactly;">${formattedName || 'Ad'} <span style="text-transform:uppercase;">${formattedSurname || 'SOYAD'}</span></td></tr><tr><td style="padding:0 0 2px 0;margin:0;font-family:Arial,sans-serif;font-size:12px;font-weight:600;color:${color};line-height:18px;mso-line-height-rule:exactly;">${displayTitle || 'Unvan'}</td></tr>${selectedUnitName ? `<tr><td style="padding:0 0 8px 0;margin:0;font-family:Arial,sans-serif;font-size:11px;font-weight:600;color:#334155;line-height:18px;mso-line-height-rule:exactly;">${selectedUnitName}</td></tr>` : '<tr><td style="padding:0 0 8px 0;margin:0;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr>'}<tr><td style="padding:0;margin:0;border-top:1px solid #e2e8f0;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr><tr><td style="padding:3px 0 0 0;margin:0;font-family:Arial,sans-serif;font-size:10px;color:#334155;line-height:14px;mso-line-height-rule:exactly;"><span style="color:${color};font-weight:600;">Adres:</span> ${addressText ? addressText.replace(/\n/g, ' ') : 'Ankara, Türkiye'}${addressText ? ` <a href="${mapsUrl}" style="text-decoration:none;margin:0;padding:0;"><img src="${config.mapIcon}" width="9" height="9" alt="" border="0" style="vertical-align:middle;border:0;margin:0;padding:0;outline:none;"/></a>` : ''}</td></tr><tr><td style="padding:3px 0 0 0;margin:0;font-family:Arial,sans-serif;font-size:10px;color:#334155;line-height:14px;mso-line-height-rule:exactly;"><span style="color:${color};font-weight:600;">Tel:</span> ${phoneText || '+90'} ${extension ? `/ ${extension}` : ''}${faxText ? ` | <span style="color:${color};font-weight:600;">Faks:</span> ${faxText}` : ''}<br style="margin:0;padding:0;"/><span style="color:${color};font-weight:600;">Web:</span> <a href="${webLink}" style="color:${color};text-decoration:none;margin:0;padding:0;">${config.social.web}</a> | <span style="color:${color};font-weight:600;">E-Posta:</span> <a href="mailto:${email}" style="color:${color};text-decoration:none;margin:0;padding:0;">${email}</a></td></tr><tr><td style="padding:8px 0 0 0;margin:0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;margin:0;padding:0;"><tr><td style="padding:0 4px 0 0;margin:0;"><a href="${config.social.facebook}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.icons.facebook}" width="16" height="16" alt="Facebook" border="0" style="display:block;border:0;margin:0;padding:0;outline:none;"/></a></td><td style="padding:0 4px 0 0;margin:0;"><a href="${config.social.twitter}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.icons.twitter}" width="16" height="16" alt="Twitter" border="0" style="display:block;border:0;margin:0;padding:0;outline:none;"/></a></td><td style="padding:0 4px 0 0;margin:0;"><a href="${config.social.instagram}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.icons.instagram}" width="16" height="16" alt="Instagram" border="0" style="display:block;border:0;margin:0;padding:0;outline:none;"/></a></td><td style="padding:0 4px 0 0;margin:0;"><a href="${config.social.youtube}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.icons.youtube}" width="16" height="16" alt="YouTube" border="0" style="display:block;border:0;margin:0;padding:0;outline:none;"/></a></td><td style="padding:0;margin:0;"><a href="${config.social.flickr}" style="text-decoration:none;display:block;margin:0;padding:0;"><img src="${config.icons.flickr}" width="16" height="16" alt="Flickr" border="0" style="display:block;border:0;margin:0;padding:0;outline:none;"/></a></td></tr></table></td></tr></table></td></tr></table></div>`;
 
     try {
         const blob = new Blob([signatureHTML], { type: "text/html" });
         const item = new ClipboardItem({ "text/html": blob });
         await navigator.clipboard.write([item]);
-        showNotificationMessage("✓ Kurumsal İmza (Görsel ve Düzen Sabitlendi) Kopyalandı!", "success");
+        showNotificationMessage("✓ İmza Kopyalandı - Yanıtlamada Boşluk YOK!", "success");
     } catch (err) {
-        // Fallback for older browsers
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = signatureHTML;
-        document.body.appendChild(tempDiv);
-        const range = document.createRange();
-        range.selectNode(tempDiv);
-        window.getSelection().removeAllRanges();
-        window.getSelection().addRange(range);
-        document.execCommand('copy');
-        document.body.removeChild(tempDiv);
+        console.error("Hata:", err);
+        showNotificationMessage("Kopyalama hatası oluştu", "error");
     }
 }
   // --- ON MOUNT ---
