@@ -351,8 +351,271 @@ async function copySignature() {
             mapsUrlGenerated = `https://maps.google.com?q=${encodeURIComponent(fullAddress)}`;
         }
     }
+    
+    // Outlook için özel CSS
+    const outlookCSS = `
+        <!--[if gte mso 9]>
+        <style>
+            table, td, div, p, span, a {
+                font-family: Arial, sans-serif !important;
+            }
+            table.MsoNormalTable {
+                mso-style-name: "Normal Tablo";
+                mso-tstyle-rowband-size:0;
+                mso-tstyle-colband-size:0;
+                mso-style-noshow:yes;
+                mso-style-parent:"";
+                mso-padding-alt:0cm 5.4pt 0cm 5.4pt;
+                mso-para-margin:0cm;
+                mso-para-margin-bottom:.0001pt;
+                mso-pagination:widow-orphan;
+                font-size:10.0pt;
+                font-family:"Arial",sans-serif;
+            }
+            span.EmailStyle {
+                mso-style-type:personal-compose;
+                font-family:Arial, sans-serif;
+                color:windowtext;
+            }
+        </style>
+        <![endif]-->
+    `;
+    
+    const signatureHTML = `<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <meta name="format-detection" content="telephone=no">
         
-    const signatureHTML = `<html><head><meta charset="UTF-8"><style>* { margin:0; padding:0; -webkit-text-size-adjust:none; -ms-text-size-adjust:none; text-size-adjust:none; font-size-adjust:none; } body, div, table, tr, td, a, img { margin:0; padding:0; border-collapse:collapse; font-family:Arial,sans-serif; mso-line-height-rule:exactly; font-size-adjust:none; } body { background:transparent; color:#000; font-size:7pt; } table { border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; } a { text-decoration:none; color:${color}; } a:visited { color:${color}; } img { border:none; display:block; } td { mso-padding-alt:0 0 0 0; font-size-adjust:none; }</style><!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>a { color:${color} !important; text-decoration:none; } a:visited { color:${color} !important; } a:hover { color:${color} !important; }</style><![endif]--></head><body style="font-family:Arial,sans-serif; background:transparent; margin:0; padding:0; font-size:7pt; mso-line-height-rule:exactly; -webkit-text-size-adjust:none; -ms-text-size-adjust:none; text-size-adjust:none;"><div style="font-family:Arial,sans-serif; color:#000; font-size:7pt; mso-line-height-rule:exactly; -webkit-text-size-adjust:none; -ms-text-size-adjust:none;" draggable="false"><table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,sans-serif; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; margin:0; padding:0;"><tbody><tr style="vertical-align:top;"><td style="padding:0; width:100px; height:130px; border-right:2px solid ${color}; vertical-align:middle; text-align:center; margin:0; border-collapse:collapse; font-family:Arial,sans-serif; mso-padding-alt:0 0 0 0; font-size:7pt;"><a href="${webLink}" target="_blank" style="text-decoration:none; display:inline-block; margin:0; padding:0;"><img src="${config.mainLogo}" width="92" height="130" alt="Logo" style="display:block; border:0; margin:0; padding:0; -ms-interpolation-mode:bicubic;"/></a></td><td style="width:10px; padding:0; margin:0; border-collapse:collapse; mso-padding-alt:0 0 0 0; font-size:7pt;"></td><td style="width:370px; padding:0; margin:0; vertical-align:top; border-collapse:collapse; font-family:Arial,sans-serif; mso-padding-alt:0 0 0 0; font-size:7pt;"><table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse; margin:0; padding:0;"><tbody><tr><td style="font-family:Arial,sans-serif; font-size:11pt; font-weight:600; color:#164e63; line-height:13pt; margin:0; padding:0 0 3pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 3pt 0;"><span style="font-weight:600; font-size:11pt;">${formattedName || 'Ad'}</span>&nbsp;<span style="text-transform:uppercase; font-weight:600; font-size:11pt;">${formattedSurname || 'SOYAD'}</span></td></tr><tr><td style="font-family:Arial,sans-serif; font-size:9pt; font-weight:600; color:${color}; line-height:11pt; margin:0; padding:0 0 3pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 3pt 0;"><span style="font-weight:600; font-size:9pt;">${displayTitle || 'Unvan'}</span></td></tr>${selectedUnitName ? `<tr><td style="font-family:Arial,sans-serif; font-size:8pt; font-weight:600; color:#334155; line-height:10pt; margin:0; padding:0 0 5pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 5pt 0;"><span style="font-weight:600; font-size:8pt;">${selectedUnitName}</span></td></tr>` : ''}<tr><td style="border-top:1px solid #e2e8f0; height:1px; margin:0; padding:0 0 4pt 0; font-size:1pt; line-height:1pt; border-collapse:collapse; mso-padding-alt:0 0 4pt 0;"></td></tr><tr><td style="font-family:Arial,sans-serif; font-size:7pt; font-weight:normal; color:#334155; line-height:9pt; margin:0; padding:0 0 2pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 2pt 0;"><span style="color:${color}; font-weight:600; font-size:7pt;">Adres:</span>&nbsp;<span style="font-weight:normal; font-size:7pt;">${addressText ? addressText.split('\n')[0] : 'Adres'}</span></td></tr><tr><td style="font-family:Arial,sans-serif; font-size:7pt; font-weight:normal; color:#334155; line-height:9pt; margin:0; padding:0 0 4pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 4pt 0;"><span style="font-weight:normal; font-size:7pt;">${addressText ? addressText.split('\n')[1] : ''}&nbsp;${mapsUrlGenerated ? `<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none; color:inherit;"><img src="${config.mapIcon}" width="8" height="8" alt="Maps" style="display:inline-block; border:0; margin:0 0 0 2pt; padding:0; vertical-align:middle;"/></a>` : ''}</span></td></tr><tr><td style="font-family:Arial,sans-serif; font-size:7pt; font-weight:normal; color:#334155; line-height:9pt; margin:0; padding:0 0 2pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 2pt 0;"><span style="color:${color}; font-weight:600; font-size:7pt;">Tel:</span>&nbsp;<span style="font-weight:normal; font-size:7pt;">${phoneText || 'Tel'}${extension ? '&nbsp;/&nbsp;' + extension : ''}${faxText ? `&nbsp;|&nbsp;<span style="color:${color}; font-weight:600;">Faks:</span>&nbsp;${faxText}` : ''}</span></td></tr><tr><td style="font-family:Arial,sans-serif; font-size:7pt; font-weight:normal; color:${color}; line-height:9pt; margin:0; padding:0 0 2pt 0; mso-line-height-rule:exactly; border-collapse:collapse; mso-padding-alt:0 0 2pt 0;"><span style="color:${color}; font-weight:600; font-size:7pt;">Web:</span>&nbsp;<span style="color:${color}; font-size:7pt; font-weight:normal;"><a href="${webLink}" target="_blank" style="color:${color} !important; text-decoration:none; font-size:7pt; font-weight:normal;">${config.social.web}</a></span>&nbsp;|&nbsp;<span style="color:${color}; font-weight:600; font-size:7pt;">E-Mail:</span>&nbsp;<span style="color:${color}; font-size:7pt; font-weight:normal;"><a href="mailto:${email}" style="color:${color} !important; text-decoration:none; font-size:7pt; font-weight:normal;">${email}</a></span></td></tr><tr><td style="margin:0; padding:0; border-collapse:collapse; mso-padding-alt:0 0 0 0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; margin:0; padding:0;"><tbody><tr><td style="padding:0 2pt 0 0; margin:0; border-collapse:collapse; mso-padding-alt:0 2pt 0 0;"><a href="${config.social.facebook}" target="_blank" style="text-decoration:none; display:block;"><img src="${config.icons.facebook}" width="12" height="12" alt="FB" style="display:block; border:0; margin:0; padding:0;"/></a></td><td style="padding:0 2pt 0 0; margin:0; border-collapse:collapse; mso-padding-alt:0 2pt 0 0;"><a href="${config.social.twitter}" target="_blank" style="text-decoration:none; display:block;"><img src="${config.icons.twitter}" width="12" height="12" alt="TW" style="display:block; border:0; margin:0; padding:0;"/></a></td><td style="padding:0 2pt 0 0; margin:0; border-collapse:collapse; mso-padding-alt:0 2pt 0 0;"><a href="${config.social.instagram}" target="_blank" style="text-decoration:none; display:block;"><img src="${config.icons.instagram}" width="12" height="12" alt="IG" style="display:block; border:0; margin:0; padding:0;"/></a></td><td style="padding:0 2pt 0 0; margin:0; border-collapse:collapse; mso-padding-alt:0 2pt 0 0;"><a href="${config.social.youtube}" target="_blank" style="text-decoration:none; display:block;"><img src="${config.icons.youtube}" width="12" height="12" alt="YT" style="display:block; border:0; margin:0; padding:0;"/></a></td><td style="margin:0; border-collapse:collapse; mso-padding-alt:0 0 0 0;"><a href="${config.social.flickr}" target="_blank" style="text-decoration:none; display:block;"><img src="${config.icons.flickr}" width="12" height="12" alt="FL" style="display:block; border:0; margin:0; padding:0;"/></a></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></div></body></html>`;
+        <style type="text/css">
+            /* Tüm elementler için temel ayarlar */
+            * {
+                margin: 0;
+                padding: 0;
+                -webkit-text-size-adjust: 100%;
+                -ms-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+            
+            /* Outlook için font aileleri */
+            body, table, td, div, p, a, span {
+                font-family: Arial, Helvetica, sans-serif !important;
+                mso-line-height-rule: exactly;
+                line-height: 1;
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            
+            table {
+                border-collapse: collapse;
+                mso-table-lspace: 0pt;
+                mso-table-rspace: 0pt;
+            }
+            
+            td {
+                mso-line-height-rule: exactly;
+                mso-padding-alt: 0;
+                mso-margin-alt: 0;
+            }
+            
+            img {
+                border: 0;
+                line-height: 100%;
+                outline: none;
+                text-decoration: none;
+                -ms-interpolation-mode: bicubic;
+                display: block;
+            }
+            
+            a {
+                text-decoration: none;
+                color: ${color};
+                mso-line-height-rule: exactly;
+            }
+            
+            a:visited {
+                color: ${color};
+            }
+            
+            a:hover {
+                color: ${color};
+            }
+            
+            /* Outlook 2016 yanıt/iletme sorunları için */
+            .MsoNormal {
+                margin: 0 !important;
+                padding: 0 !important;
+                mso-line-height-rule: exactly !important;
+                line-height: 1 !important;
+            }
+            
+            /* Font büyüklüklerini sabitle */
+            .font-fix {
+                font-size: 11px !important;
+                font-family: Arial, sans-serif !important;
+                mso-line-height-rule: exactly !important;
+            }
+            
+            /* Outlook'ta font küçülmesini engelle */
+            .OutlookFontFix {
+                mso-style-parent: "";
+                mso-padding-alt: 0cm;
+                mso-para-margin: 0cm;
+                mso-para-margin-bottom: .0001pt;
+                mso-pagination: widow-orphan;
+                font-size: 11.0pt;
+                font-family: "Arial", sans-serif;
+                mso-fareast-font-family: "Times New Roman";
+                mso-bidi-font-family: "Times New Roman";
+            }
+        </style>
+        
+        ${outlookCSS}
+    </head>
+    
+    <body style="margin:0; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:11px; color:#000000; background:transparent;">
+        <!--[if mso]>
+        <style type="text/css">
+            body, table, td, .mso-text {
+                font-family: Arial, sans-serif !important;
+                font-size: 11px !important;
+            }
+            .mso-text {
+                mso-line-height-rule: exactly;
+                line-height: 1.2 !important;
+            }
+            .mso-table {
+                mso-table-lspace: 0pt;
+                mso-table-rspace: 0pt;
+            }
+        </style>
+        <![endif]-->
+        
+        <div style="font-size:11px; font-family:Arial, sans-serif; mso-line-height-rule: exactly; color:#000000;">
+            <table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+                <tbody>
+                    <tr>
+                        <td width="100" height="130" valign="middle" align="center" style="border-right:2px solid ${color}; padding:0; mso-padding-alt:0;">
+                            <a href="${webLink}" target="_blank" style="text-decoration:none; display:block;">
+                                <img src="${config.mainLogo}" width="92" height="130" alt="Logo" style="display:block; border:0; margin:0 auto;"/>
+                            </a>
+                        </td>
+                        <td width="10" style="padding:0;"></td>
+                        <td width="370" valign="top" style="padding:0; mso-padding-alt:0;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+                                <tbody>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:11pt; font-weight:bold; color:#164e63; line-height:13pt; padding:0 0 3pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:11pt;">${formattedName || 'Ad'}</span>&nbsp;
+                                            <span style="font-family:Arial, sans-serif; text-transform:uppercase; font-weight:bold; font-size:11pt;">${formattedSurname || 'SOYAD'}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:9pt; font-weight:bold; color:${color}; line-height:11pt; padding:0 0 3pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:9pt;">${displayTitle || 'Unvan'}</span>
+                                        </td>
+                                    </tr>
+                                    ${selectedUnitName ? `<tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:8pt; font-weight:bold; color:#334155; line-height:10pt; padding:0 0 5pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:8pt;">${selectedUnitName}</span>
+                                        </td>
+                                    </tr>` : ''}
+                                    <tr>
+                                        <td style="border-top:1px solid #e2e8f0; height:1px; padding:0 0 4pt 0; font-size:1pt; line-height:1pt;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; color:${color}; font-weight:bold; font-size:7pt;">Adres:</span>&nbsp;
+                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">${addressText ? addressText.split('\n')[0] : 'Adres'}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 4pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
+                                                ${addressText ? addressText.split('\n')[1] : ''}
+                                                ${mapsUrlGenerated ? `<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none; color:inherit;">
+                                                    <img src="${config.mapIcon}" width="8" height="8" alt="Maps" style="display:inline-block; border:0; margin:0 0 0 2pt; padding:0; vertical-align:middle;"/>
+                                                </a>` : ''}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
+                                                <span style="color:${color}; font-weight:bold;">Tel:</span>&nbsp;${phoneText || 'Tel'}${extension ? '&nbsp;/&nbsp;' + extension : ''}
+                                                ${faxText ? `&nbsp;|&nbsp;<span style="color:${color}; font-weight:bold;">Faks:</span>&nbsp;${faxText}` : ''}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:${color}; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
+                                                <span style="color:${color}; font-weight:bold;">Web:</span>&nbsp;
+                                                <a href="${webLink}" target="_blank" style="color:${color}; text-decoration:none; font-size:7pt;">${config.social.web}</a>
+                                                &nbsp;|&nbsp;
+                                                <span style="color:${color}; font-weight:bold;">E-Mail:</span>&nbsp;
+                                                <a href="mailto:${email}" style="color:${color}; text-decoration:none; font-size:7pt;">${email}</a>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:0;">
+                                            <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="padding:0 2pt 0 0;">
+                                                            <a href="${config.social.facebook}" target="_blank" style="text-decoration:none;">
+                                                                <img src="${config.icons.facebook}" width="12" height="12" alt="FB" style="display:block; border:0;"/>
+                                                            </a>
+                                                        </td>
+                                                        <td style="padding:0 2pt 0 0;">
+                                                            <a href="${config.social.twitter}" target="_blank" style="text-decoration:none;">
+                                                                <img src="${config.icons.twitter}" width="12" height="12" alt="TW" style="display:block; border:0;"/>
+                                                            </a>
+                                                        </td>
+                                                        <td style="padding:0 2pt 0 0;">
+                                                            <a href="${config.social.instagram}" target="_blank" style="text-decoration:none;">
+                                                                <img src="${config.icons.instagram}" width="12" height="12" alt="IG" style="display:block; border:0;"/>
+                                                            </a>
+                                                        </td>
+                                                        <td style="padding:0 2pt 0 0;">
+                                                            <a href="${config.social.youtube}" target="_blank" style="text-decoration:none;">
+                                                                <img src="${config.icons.youtube}" width="12" height="12" alt="YT" style="display:block; border:0;"/>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            <a href="${config.social.flickr}" target="_blank" style="text-decoration:none;">
+                                                                <img src="${config.icons.flickr}" width="12" height="12" alt="FL" style="display:block; border:0;"/>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!--[if mso]>
+        <div style="display:none;">
+            <table class="MsoNormalTable" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="padding:0; font-family:Arial, sans-serif; font-size:11px;">&nbsp;</td></tr>
+            </table>
+        </div>
+        <![endif]-->
+    </body>
+    </html>`;
 
     try {
         const blob = new Blob([signatureHTML], { type: "text/html" });
