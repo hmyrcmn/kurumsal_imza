@@ -12,7 +12,7 @@
   let config = {
       emailDomain: "yee.gov.tr",
       mapIcon: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
-      mainLogo: "https://www.yee.org.tr/Signature/img/imza_01_yeni.png",
+      mainLogo: "https://iili.io/fE63Y8u.png",
       social: {
           web: "www.yee.org.tr",
           facebook: "https://www.facebook.com/yeeorgtr",
@@ -179,13 +179,12 @@ icons: {
                     flickr: attrs.flickrUrl || config.social.flickr
                 },
               icons: {
-  youtube:   "https://i.ibb.co/xqHrQF9j/youtube-removebg-preview.png",
-  facebook:  "https://i.ibb.co/JZXGTQw/facebook-removebg-preview.png",
-  instagram: "https://i.ibb.co/q2t8DFj/instagram-removebg-preview.png",
-  flickr:    "https://i.ibb.co/cKqVQSJD/flickr-removebg-preview.png",
-  twitter:   "https://i.ibb.co/DPjGpkPR/twitter-removebg-preview.png"
-}
-,
+				youtube:   "https://i.ibb.co/xqHrQF9j/youtube-removebg-preview.png",
+				facebook:  "https://i.ibb.co/JZXGTQw/facebook-removebg-preview.png",
+				instagram: "https://i.ibb.co/q2t8DFj/instagram-removebg-preview.png",
+				flickr:    "https://i.ibb.co/cKqVQSJD/flickr-removebg-preview.png",
+				twitter:   "https://i.ibb.co/DPjGpkPR/twitter-removebg-preview.png"
+				},
                 // Virgülle ayrılmış string gelirse array'e çevir
                 triggerKeywords: attrs.triggerKeywords ? attrs.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
                 defaultUnits: attrs.defaultUnits || config.defaultUnits
