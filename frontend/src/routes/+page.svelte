@@ -530,13 +530,13 @@ async function copySignature() {
                                         <td style="border-top:1px solid #e2e8f0; height:1px; padding:0 0 4pt 0; font-size:1pt; line-height:1pt;"></td>
                                     </tr>
                                     <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
                                             <span style="font-family:Arial, sans-serif; color:${color}; font-weight:bold; font-size:7pt;">Adres:</span>&nbsp;
                                             <span style="font-family:Arial, sans-serif; font-size:7pt;">${addressText ? addressText.split('\n')[0] : 'Adres'}</span>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 4pt 0; mso-line-height-rule: exactly;">
+                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 4pt 0; mso-line-height-rule: exactly;">
                                             <span style="font-family:Arial, sans-serif; font-size:7pt;">
                                                 ${addressText ? addressText.split('\n')[1] : ''}
                                                 ${mapsUrlGenerated ? `<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none; color:inherit;">
@@ -546,7 +546,7 @@ async function copySignature() {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
                                             <span style="font-family:Arial, sans-serif; font-size:7pt;">
                                                 <span style="color:${color}; font-weight:bold;">Tel:</span>&nbsp;${phoneText || 'Tel'}${extension ? '&nbsp;/&nbsp;' + extension : ''}
                                                 ${faxText ? `&nbsp;|&nbsp;<span style="color:${color}; font-weight:bold;">Faks:</span>&nbsp;${faxText}` : ''}
@@ -554,7 +554,7 @@ async function copySignature() {
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:7pt; color:${color}; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
+                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:${color}; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
                                             <span style="font-family:Arial, sans-serif; font-size:7pt;">
                                                 <span style="color:${color}; font-weight:bold;">Web:</span>&nbsp;
                                                 <a href="${webLink}" target="_blank" style="color:${color}; text-decoration:none; font-size:7pt;">${config.social.web}</a>
