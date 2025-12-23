@@ -1377,7 +1377,7 @@ async function copySignature() {
 </div>
 
 <style>
-
+  /* ANİMASYONLAR VE STİLLER (AYNEN KORUNDU) */
   @keyframes notification-in {
     0% { opacity: 0; transform: translateY(-20px) scale(0.95); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
