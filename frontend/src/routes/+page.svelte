@@ -339,7 +339,7 @@ icons: {
 // --- PREVIEW ÖNİZLEME İLE AYNI RENDER EDİLEN İMZA ---
 // --- Segoe UI + pt-px hybrid, div yapısı ile preview eşleşti ---
 async function copySignature() {
-    const color = "#0891b2"; 
+    const color = "#0891b2";
     const webLink = config.social.web.startsWith('http') ? config.social.web : 'https://' + config.social.web;
     
     // Harita linki oluştur
@@ -352,276 +352,145 @@ async function copySignature() {
         }
     }
     
-    // Outlook için özel CSS
-    const outlookCSS = `
-        <!--[if gte mso 9]>
-        <style>
-            table, td, div, p, span, a {
-                font-family: Arial, sans-serif !important;
-            }
-            table.MsoNormalTable {
-                mso-style-name: "Normal Tablo";
-                mso-tstyle-rowband-size:0;
-                mso-tstyle-colband-size:0;
-                mso-style-noshow:yes;
-                mso-style-parent:"";
-                mso-padding-alt:0cm 5.4pt 0cm 5.4pt;
-                mso-para-margin:0cm;
-                mso-para-margin-bottom:.0001pt;
-                mso-pagination:widow-orphan;
-                font-size:10.0pt;
-                font-family:"Arial",sans-serif;
-            }
-            span.EmailStyle {
-                mso-style-type:personal-compose;
-                font-family:Arial, sans-serif;
-                color:windowtext;
-            }
-        </style>
-        <![endif]-->
-    `;
-    
-    const signatureHTML = `<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <meta name="format-detection" content="telephone=no">
-        
-        <style type="text/css">
-            /* Tüm elementler için temel ayarlar */
-            * {
-                margin: 0;
-                padding: 0;
-                -webkit-text-size-adjust: 100%;
-                -ms-text-size-adjust: 100%;
-                text-size-adjust: 100%;
-            }
-            
-            /* Outlook için font aileleri */
-            body, table, td, div, p, a, span {
-                font-family: Arial, Helvetica, sans-serif !important;
-                mso-line-height-rule: exactly;
-                line-height: 1;
-            }
-            
-            body {
-                margin: 0;
-                padding: 0;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-            }
-            
-            table {
-                border-collapse: collapse;
-                mso-table-lspace: 0pt;
-                mso-table-rspace: 0pt;
-            }
-            
-            td {
-                mso-line-height-rule: exactly;
-                mso-padding-alt: 0;
-                mso-margin-alt: 0;
-            }
-            
-            img {
-                border: 0;
-                line-height: 100%;
-                outline: none;
-                text-decoration: none;
-                -ms-interpolation-mode: bicubic;
-                display: block;
-            }
-            
-            a {
-                text-decoration: none;
-                color: ${color};
-                mso-line-height-rule: exactly;
-            }
-            
-            a:visited {
-                color: ${color};
-            }
-            
-            a:hover {
-                color: ${color};
-            }
-            
-            /* Outlook 2016 yanıt/iletme sorunları için */
-            .MsoNormal {
-                margin: 0 !important;
-                padding: 0 !important;
-                mso-line-height-rule: exactly !important;
-                line-height: 1 !important;
-            }
-            
-            /* Font büyüklüklerini sabitle */
-            .font-fix {
-                font-size: 11px !important;
-                font-family: Arial, sans-serif !important;
-                mso-line-height-rule: exactly !important;
-            }
-            
-            /* Outlook'ta font küçülmesini engelle */
-            .OutlookFontFix {
-                mso-style-parent: "";
-                mso-padding-alt: 0cm;
-                mso-para-margin: 0cm;
-                mso-para-margin-bottom: .0001pt;
-                mso-pagination: widow-orphan;
-                font-size: 11.0pt;
-                font-family: "Arial", sans-serif;
-                mso-fareast-font-family: "Times New Roman";
-                mso-bidi-font-family: "Times New Roman";
-            }
-        </style>
-        
-        ${outlookCSS}
-    </head>
-    
-    <body style="margin:0; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:11px; color:#000000; background:transparent;">
-        <!--[if mso]>
-        <style type="text/css">
-            body, table, td, .mso-text {
-                font-family: Arial, sans-serif !important;
-                font-size: 11px !important;
-            }
-            .mso-text {
-                mso-line-height-rule: exactly;
-                line-height: 1.2 !important;
-            }
-            .mso-table {
-                mso-table-lspace: 0pt;
-                mso-table-rspace: 0pt;
-            }
-        </style>
-        <![endif]-->
-        
-        <div style="font-size:11px; font-family:Arial, sans-serif; mso-line-height-rule: exactly; color:#000000;">
-            <table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
-                <tbody>
+    // TAM OLARAK SABİT BOYUTLU, EMAIL UYUMLU İMZA HTML'İ
+    const signatureHTML = `
+<!--[if gte mso 9]>
+<xml>
+  <o:OfficeDocumentSettings>
+    <o:AllowPNG/>
+    <o:PixelsPerInch>96</o:PixelsPerInch>
+  </o:OfficeDocumentSettings>
+</xml>
+<![endif]-->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
+    <title>YEE İmza</title>
+    <!--[if mso]>
+    <style>
+        table, td, div, p, span, a {font-family: Arial, sans-serif !important;}
+        img {-ms-interpolation-mode: bicubic;}
+        * {line-height: 100% !important;}
+    </style>
+    <![endif]-->
+</head>
+<body style="margin:0;padding:0;background-color:#ffffff;font-family:Arial,sans-serif;font-size:11px;line-height:100%;">
+    <table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;width:480px;table-layout:fixed;">
+        <tr>
+            <td width="100" height="130" valign="middle" align="center" style="width:100px;height:130px;padding:0;margin:0;border-right:2px solid ${color};vertical-align:middle;mso-line-height-rule:exactly;line-height:100%;">
+                <a href="${webLink}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                    <img src="${config.mainLogo}" width="92" height="130" alt="Yunus Emre Enstitüsü" border="0" style="display:block;width:92px;height:130px;border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                </a>
+            </td>
+            <td width="10" style="width:10px;padding:0;margin:0;mso-line-height-rule:exactly;line-height:100%;">&nbsp;</td>
+            <td width="370" valign="top" style="width:370px;padding:0;margin:0;vertical-align:top;mso-line-height-rule:exactly;line-height:100%;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;width:100%;table-layout:fixed;">
                     <tr>
-                        <td width="100" height="130" valign="middle" align="center" style="border-right:2px solid ${color}; padding:0; mso-padding-alt:0;">
-                            <a href="${webLink}" target="_blank" style="text-decoration:none; display:block;">
-                                <img src="${config.mainLogo}" width="92" height="130" alt="Logo" style="display:block; border:0; margin:0 auto;"/>
-                            </a>
+                        <td style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;color:#164e63;line-height:13pt;padding:0 0 3pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;">${formattedName || 'Ad'}</span>&nbsp;<span style="font-family:Arial,sans-serif;font-size:11pt;font-weight:bold;text-transform:uppercase;">${formattedSurname || 'SOYAD'}</span>
                         </td>
-                        <td width="10" style="padding:0;"></td>
-                        <td width="370" valign="top" style="padding:0; mso-padding-alt:0;">
-                            <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
-                                <tbody>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:11pt; font-weight:bold; color:#164e63; line-height:13pt; padding:0 0 3pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:11pt;">${formattedName || 'Ad'}</span>&nbsp;
-                                            <span style="font-family:Arial, sans-serif; text-transform:uppercase; font-weight:bold; font-size:11pt;">${formattedSurname || 'SOYAD'}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:9pt; font-weight:bold; color:${color}; line-height:11pt; padding:0 0 3pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:9pt;">${displayTitle || 'Unvan'}</span>
-                                        </td>
-                                    </tr>
-                                    ${selectedUnitName ? `<tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:8pt; font-weight:bold; color:#334155; line-height:10pt; padding:0 0 5pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-weight:bold; font-size:8pt;">${selectedUnitName}</span>
-                                        </td>
-                                    </tr>` : ''}
-                                    <tr>
-                                        <td style="border-top:1px solid #e2e8f0; height:1px; padding:0 0 4pt 0; font-size:1pt; line-height:1pt;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; color:${color}; font-weight:bold; font-size:7pt;">Adres:</span>&nbsp;
-                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">${addressText ? addressText.split('\n')[0] : 'Adres'}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 4pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
-                                                ${addressText ? addressText.split('\n')[1] : ''}
-                                                ${mapsUrlGenerated ? `<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none; color:inherit;">
-                                                    <img src="${config.mapIcon}" width="8" height="8" alt="Maps" style="display:inline-block; border:0; margin:0 0 0 2pt; padding:0; vertical-align:middle;"/>
-                                                </a>` : ''}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:#334155; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
-                                                <span style="color:${color}; font-weight:bold;">Tel:</span>&nbsp;${phoneText || 'Tel'}${extension ? '&nbsp;/&nbsp;' + extension : ''}
-                                                ${faxText ? `&nbsp;|&nbsp;<span style="color:${color}; font-weight:bold;">Faks:</span>&nbsp;${faxText}` : ''}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="font-family:Arial, sans-serif; font-size:9pt; color:${color}; line-height:9pt; padding:0 0 2pt 0; mso-line-height-rule: exactly;">
-                                            <span style="font-family:Arial, sans-serif; font-size:7pt;">
-                                                <span style="color:${color}; font-weight:bold;">Web:</span>&nbsp;
-                                                <a href="${webLink}" target="_blank" style="color:${color}; text-decoration:none; font-size:7pt;">${config.social.web}</a>
-                                                &nbsp;|&nbsp;
-                                                <span style="color:${color}; font-weight:bold;">E-Mail:</span>&nbsp;
-                                                <a href="mailto:${email}" style="color:${color}; text-decoration:none; font-size:7pt;">${email}</a>
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding:0;">
-                                            <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
-                                                <tbody>
-                                                    <tr>
-                                                        <td style="padding:0 2pt 0 0;">
-                                                            <a href="${config.social.facebook}" target="_blank" style="text-decoration:none;">
-                                                                <img src="${config.icons.facebook}" width="12" height="12" alt="FB" style="display:block; border:0;"/>
-                                                            </a>
-                                                        </td>
-                                                        <td style="padding:0 2pt 0 0;">
-                                                            <a href="${config.social.twitter}" target="_blank" style="text-decoration:none;">
-                                                                <img src="${config.icons.twitter}" width="12" height="12" alt="TW" style="display:block; border:0;"/>
-                                                            </a>
-                                                        </td>
-                                                        <td style="padding:0 2pt 0 0;">
-                                                            <a href="${config.social.instagram}" target="_blank" style="text-decoration:none;">
-                                                                <img src="${config.icons.instagram}" width="12" height="12" alt="IG" style="display:block; border:0;"/>
-                                                            </a>
-                                                        </td>
-                                                        <td style="padding:0 2pt 0 0;">
-                                                            <a href="${config.social.youtube}" target="_blank" style="text-decoration:none;">
-                                                                <img src="${config.icons.youtube}" width="12" height="12" alt="YT" style="display:block; border:0;"/>
-                                                            </a>
-                                                        </td>
-                                                        <td>
-                                                            <a href="${config.social.flickr}" target="_blank" style="text-decoration:none;">
-                                                                <img src="${config.icons.flickr}" width="12" height="12" alt="FL" style="display:block; border:0;"/>
-                                                            </a>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                    </tr>
+                    <tr>
+                        <td style="font-family:Arial,sans-serif;font-size:9pt;font-weight:bold;color:${color};line-height:11pt;padding:0 0 3pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:9pt;font-weight:bold;">${displayTitle || 'Unvan'}</span>
+                        </td>
+                    </tr>
+                    ${selectedUnitName ? `<tr>
+                        <td style="font-family:Arial,sans-serif;font-size:8pt;font-weight:bold;color:#334155;line-height:10pt;padding:0 0 5pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:8pt;font-weight:bold;">${selectedUnitName}</span>
+                        </td>
+                    </tr>` : ''}
+                    <tr>
+                        <td height="1" style="height:1px;border-top:1px solid #e2e8f0;padding:0 0 4pt 0;font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td style="font-family:Arial,sans-serif;font-size:7pt;color:#334155;line-height:9pt;padding:0 0 2pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:7pt;font-weight:bold;color:${color};">Adres:</span>&nbsp;<span style="font-family:Arial,sans-serif;font-size:7pt;">${addressText ? addressText.split('\n')[0] : 'Adres'}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family:Arial,sans-serif;font-size:7pt;color:#334155;line-height:9pt;padding:0 0 4pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:7pt;">
+                                ${addressText.split('\n')[1] || ''}
+                                ${mapsUrlGenerated ? `<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none;color:inherit;line-height:100%;">
+                                    <img src="${config.mapIcon}" width="8" height="8" alt="Maps" border="0" style="display:inline-block;width:8px;height:8px;border:0;margin:0 0 0 2pt;padding:0;vertical-align:middle;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                </a>` : ''}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family:Arial,sans-serif;font-size:7pt;color:#334155;line-height:9pt;padding:0 0 2pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:7pt;">
+                                <span style="font-family:Arial,sans-serif;font-size:7pt;font-weight:bold;color:${color};">Tel:</span>&nbsp;${phoneText || 'Tel'}${extension ? '&nbsp;/&nbsp;' + extension : ''}
+                                ${faxText ? `&nbsp;|&nbsp;<span style="font-family:Arial,sans-serif;font-size:7pt;font-weight:bold;color:${color};">Faks:</span>&nbsp;${faxText}` : ''}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-family:Arial,sans-serif;font-size:7pt;color:${color};line-height:9pt;padding:0 0 2pt 0;mso-line-height-rule:exactly;">
+                            <span style="font-family:Arial,sans-serif;font-size:7pt;">
+                                <span style="font-family:Arial,sans-serif;font-size:7pt;font-weight:bold;color:${color};">Web:</span>&nbsp;
+                                <a href="${webLink}" target="_blank" style="color:${color};text-decoration:none;font-family:Arial,sans-serif;font-size:7pt;line-height:100%;">${config.social.web}</a>
+                                &nbsp;|&nbsp;
+                                <span style="font-family:Arial,sans-serif;font-size:7pt;font-weight:bold;color:${color};">E-Posta:</span>&nbsp;
+                                <a href="mailto:${email}" style="color:${color};text-decoration:none;font-family:Arial,sans-serif;font-size:7pt;line-height:100%;">${email}</a>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:4pt 0 0 0;mso-line-height-rule:exactly;line-height:100%;">
+                            <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+                                <tr>
+                                    <td width="14" height="14" style="width:14px;height:14px;padding:0 2pt 0 0;mso-line-height-rule:exactly;line-height:100%;">
+                                        <a href="${config.social.facebook}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                                            <img src="${config.icons.facebook}" width="12" height="12" alt="Facebook" border="0" style="display:block;width:12px;height:12px;border:0;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                        </a>
+                                    </td>
+                                    <td width="14" height="14" style="width:14px;height:14px;padding:0 2pt 0 0;mso-line-height-rule:exactly;line-height:100%;">
+                                        <a href="${config.social.twitter}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                                            <img src="${config.icons.twitter}" width="12" height="12" alt="Twitter" border="0" style="display:block;width:12px;height:12px;border:0;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                        </a>
+                                    </td>
+                                    <td width="14" height="14" style="width:14px;height:14px;padding:0 2pt 0 0;mso-line-height-rule:exactly;line-height:100%;">
+                                        <a href="${config.social.instagram}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                                            <img src="${config.icons.instagram}" width="12" height="12" alt="Instagram" border="0" style="display:block;width:12px;height:12px;border:0;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                        </a>
+                                    </td>
+                                    <td width="14" height="14" style="width:14px;height:14px;padding:0 2pt 0 0;mso-line-height-rule:exactly;line-height:100%;">
+                                        <a href="${config.social.youtube}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                                            <img src="${config.icons.youtube}" width="12" height="12" alt="YouTube" border="0" style="display:block;width:12px;height:12px;border:0;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                        </a>
+                                    </td>
+                                    <td width="14" height="14" style="width:14px;height:14px;padding:0;mso-line-height-rule:exactly;line-height:100%;">
+                                        <a href="${config.social.flickr}" target="_blank" style="text-decoration:none;display:block;line-height:100%;">
+                                            <img src="${config.icons.flickr}" width="12" height="12" alt="Flickr" border="0" style="display:block;width:12px;height:12px;border:0;-ms-interpolation-mode:bicubic;mso-line-height-rule:exactly;line-height:100%;" />
+                                        </a>
+                                    </td>
+                                </tr>
                             </table>
                         </td>
                     </tr>
-                </tbody>
-            </table>
-        </div>
-        
-        <!--[if mso]>
-        <div style="display:none;">
-            <table class="MsoNormalTable" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="padding:0; font-family:Arial, sans-serif; font-size:11px;">&nbsp;</td></tr>
-            </table>
-        </div>
-        <![endif]-->
-    </body>
-    </html>`;
-
+                </table>
+            </td>
+        </tr>
+    </table>
+    <!--[if mso]>
+    <table cellpadding="0" cellspacing="0" border="0" width="1" height="1" style="width:1px;height:1px;visibility:hidden;mso-line-height-rule:exactly;line-height:100%;">
+        <tr><td>&nbsp;</td></tr>
+    </table>
+    <![endif]-->
+</body>
+</html>
+`.replace(/\n\s+/g, '').trim();
+    
     try {
         const blob = new Blob([signatureHTML], { type: "text/html" });
         const item = new ClipboardItem({ "text/html": blob });
         await navigator.clipboard.write([item]);
-        showNotificationMessage("✓ İMZA KOPYALANDI - PREVIEW İLE AYNI!", "success");
+        showNotificationMessage("✓ İMZA KOPYALANDI - BOYUTLAR KORUNDU!", "success");
     } catch (err) {
         console.error("Hata:", err);
         showNotificationMessage("Kopyalama hatası oluştu", "error");
@@ -1039,7 +908,7 @@ async function copySignature() {
 
 											<!-- UNVAN -->
 											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #0891b2; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 3px 0; letter-spacing: 0.1px;"
+												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #0891b2; font-weight: 700; line-height: 1.3; margin: 0; padding: 0 0 3px 0; letter-spacing: 0.1px;"
 											>
 												{displayTitle || 'Unvan'}
 											</div>
@@ -1047,7 +916,7 @@ async function copySignature() {
 											<!-- BİRİM -->
 											{#if selectedUnitName}
 												<div
-													style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;"
+													style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 13px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;"
 												>
 													{selectedUnitName}
 												</div>
@@ -1091,7 +960,7 @@ async function copySignature() {
 
 											<!-- İLETİŞİM BİLGİLERİ -->
 											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.5; margin-bottom: 8px;"
+												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 8px;"
 											>
 												<span style="color: #0891b2; font-weight: 600;">Tel:</span>
 												{phoneText || 'Telefon'}
