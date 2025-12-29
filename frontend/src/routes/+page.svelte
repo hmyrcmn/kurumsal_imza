@@ -10,7 +10,7 @@
 
   // Varsayılan Ayarlar (API yanıt verene kadar sistemin çalışması için)
   let config = {
-      emailDomain: "yee.gov.tr",
+      emailDomain: "yee.org.tr",
       mapIcon: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
       mainLogo: "https://iili.io/fE63Y8u.png",
       social: {
@@ -917,7 +917,7 @@ async function copySignature() {
 												<span style="color: #cbd5e1;"> | </span>
 												<span style="color: #0891b2; font-weight: 600;">E-Posta:</span>
 												<a href="mailto:{email}" style="color:#06b6d4; text-decoration:none;"
-													>{email || 'email@yee.gov.tr'}</a
+													>{email || 'email@yee.org.tr'}</a
 												>
 											</div>
 
