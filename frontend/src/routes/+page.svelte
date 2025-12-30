@@ -336,99 +336,49 @@ icons: {
   }
 async function copySignature() {
     const color = "#0891b2";
-    const webLink = config.social.web.startsWith('http') ? config.social.web : 'https://' + config.social.web;
+    const webUrlRaw = config.social.web || "www.yee.org.tr";
+    const webLink = webUrlRaw.startsWith('http') ? webUrlRaw : 'https://' + webUrlRaw;
     
     let mapsUrlGenerated = '';
     if (addressText) {
         const addressParts = addressText.split('\n');
-        const fullAddress = addressParts.join(' ');
-        mapsUrlGenerated = `https://maps.google.com?q=${encodeURIComponent(fullAddress)}`;
+        mapsUrlGenerated = `https://maps.google.com?q=${encodeURIComponent(addressParts.join(' '))}`;
     }
     
-    // TÜM PLATFORMLARDA (WEB & DESKTOP) SABİT KALAN YAPI
     const signatureHTML = `
 <!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
-<table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;width:480px;table-layout:fixed;margin:0;padding:0;border-spacing:0;">
-    <tr>
-        <!-- SOL: LOGO -->
-        <td width="100" valign="middle" align="center" style="width:100px;padding:0;margin:0;border-right:2px solid ${color};mso-line-height-rule:exactly;">
-            <a href="${webLink}" target="_blank" style="text-decoration:none;">
-                <img src="${config.mainLogo}" width="92" height="130" border="0" alt="Logo" style="display:block;width:92px;height:130px;outline:none;" />
-            </a>
-        </td>
-
-        <td width="15" style="width:15px;padding:0;margin:0;line-height:0;font-size:0;">&nbsp;</td>
-
-        <!-- SAĞ: BİLGİLER -->
-        <td width="365" valign="top" style="width:365px;padding:0;margin:0;vertical-align:top;mso-line-height-rule:exactly;">
-            <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0;">
-                <tr>
-                    <td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:16px;">
-                        <span style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#164e63;">${formattedName || 'Ad'} ${formattedSurname || 'SOYAD'}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:14px;">
-                        <span style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:${color};">${displayTitle || 'Unvan'}</span>
-                    </td>
-                </tr>
-                ${selectedUnitName ? `<tr><td style="padding:0 0 4px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#334155;">${selectedUnitName}</span></td></tr>` : '<tr><td height="4" style="font-size:0;line-height:0;">&nbsp;</td></tr>'}
-                
-                <!-- ÇİZGİ VE ADRES (BİRBİRİNE YAPIŞIK) -->
-                <tr>
-                    <td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;line-height:12px;">
-                        <span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;">
-                            <strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}<br>
-                            <span style="display:inline-block;vertical-align:middle;">${addressText.split('\n')[1] || ''}</span>
-                            ${mapsUrlGenerated ? `&nbsp;<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none;display:inline-block;vertical-align:middle;"><img src="${config.mapIcon}" width="10" height="10" border="0" style="display:inline-block;vertical-align:middle;width:10px;height:10px;margin-bottom:2px;" /></a>` : ''}
-                        </span>
-                    </td>
-                </tr>
-
-                <!-- İLETİŞİM -->
-                <tr>
-                    <td style="padding:2px 0 1px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;">
-                        <span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;">
-                            <strong style="color:${color};">Tel:</strong> ${phoneText || 'Tel'}${extension ? ' / ' + extension : ''} | <strong style="color:${color};">Faks:</strong> ${faxText || '-'}
-                        </span>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding:0 0 6px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;">
-                        <span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;">
-                            <strong style="color:${color};">Web:</strong> <a href="${webLink}" target="_blank" style="color:${color};text-decoration:none;">${config.social.web}</a> | <strong style="color:${color};">E-Posta:</strong> <a href="mailto:${email}" style="color:${color};text-decoration:none;">${email}</a>
-                        </span>
-                    </td>
-                </tr>
-
-                <!-- SOSYAL MEDYA -->
-                <tr>
-                    <td style="padding:0;margin:0;line-height:0;">
-                        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-spacing:0;">
-                            <tr>
-                                ${['facebook', 'twitter', 'instagram', 'youtube', 'flickr'].map(soc => `
-                                    <td width="18" style="width:18px;padding:0;margin:0;line-height:0;">
-                                        <a href="${config.social[soc]}" target="_blank">
-                                            <img src="${config.icons[soc]}" width="14" height="14" border="0" style="display:block;width:14px;height:14px;" />
-                                        </a>
-                                    </td>
-                                `).join('')}
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </td>
-    </tr>
+<table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;width:480px;table-layout:fixed;margin:0;padding:0;border-spacing:0;background-color:#ffffff;">
+    <tbody>
+        <tr>
+            <td width="100" valign="middle" align="center" style="width:100px;padding:0;margin:0;border-right:2px solid ${color};mso-line-height-rule:exactly;">
+                <a href="${webLink}" target="_blank" style="text-decoration:none;"><img src="${config.mainLogo}" width="92" height="130" border="0" alt="Logo" style="display:block;width:92px;height:130px;outline:none;" /></a>
+            </td>
+            <td width="15" style="width:15px;padding:0;margin:0;line-height:0;font-size:0;">&nbsp;</td>
+            <td width="365" valign="top" style="width:365px;padding:0;margin:0;vertical-align:top;mso-line-height-rule:exactly;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;border-spacing:0;">
+                    <tbody>
+                        <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:16px;"><span style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#164e63;">${formattedName || 'Ad'} ${formattedSurname || 'SOYAD'}</span></td></tr>
+                        <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:14px;"><span style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:${color};">${displayTitle || 'Unvan'}</span></td></tr>
+                        ${selectedUnitName ? `<tr><td style="padding:0 0 4px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#334155;">${selectedUnitName}</span></td></tr>` : '<tr><td height="4" style="font-size:0;line-height:0;">&nbsp;</td></tr>'}
+                        <tr><td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;line-height:11px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}<br><span style="display:inline-block;vertical-align:middle;">${addressText ? addressText.split('\n')[1] || '' : ''}</span>${mapsUrlGenerated ? `&nbsp;<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none;display:inline-block;vertical-align:middle;"><img src="${config.mapIcon}" width="10" height="10" border="0" style="display:inline-block;vertical-align:middle;width:10px;height:10px;margin-bottom:2px;" /></a>` : ''}</span></td></tr>
+                        <tr><td style="padding:2px 0 1px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Tel:</strong> ${phoneText || 'Tel'}${extension ? ' / ' + extension : ''} | <strong style="color:${color};">Faks:</strong> ${faxText || '-'}</span></td></tr>
+                        <tr><td style="padding:0 0 6px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Web:</strong> <a href="${webLink}" target="_blank" style="color:${color};text-decoration:none;">${config.social.web}</a> | <strong style="color:${color};">E-Posta:</strong> <a href="mailto:${email}" style="color:${color};text-decoration:none;">${email}</a></span></td></tr>
+                        <tr><td style="padding:0;margin:0;line-height:0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-spacing:0;"><tbody><tr>${['facebook', 'twitter', 'instagram', 'youtube', 'flickr'].map(soc => `<td width="18" style="width:18px;padding:0;margin:0;line-height:0;"><a href="${config.social[soc]}" target="_blank"><img src="${config.icons[soc]}" width="14" height="14" border="0" style="display:block;width:14px;height:14px;" /></a></td>`).join('')}</tr></tbody></table></td></tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </tbody>
 </table>`.replace(/>\s+</g, '><').replace(/\n/g, '').trim();
 
     try {
         const blob = new Blob([signatureHTML], { type: "text/html" });
         const item = new ClipboardItem({ "text/html": blob });
         await navigator.clipboard.write([item]);
-        showNotificationMessage("✓ İMZA DÜZELTİLDİ VE KOPYALANDI", "success");
+        copied = true;
+        setTimeout(() => (copied = false), 3000);
+        showNotificationMessage("✓ İMZA KOPYALANDI", "success");
     } catch (err) {
-        console.error("Hata:", err);
         showNotificationMessage("Kopyalama hatası!", "error");
     }
 }
@@ -763,302 +713,110 @@ async function copySignature() {
 				</div>
 			</div>
 
-			<!-- RIGHT: PREVIEW PANEL -->
-			<div
-				class="lg:col-span-7 bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6"
-			>
-				<div class="w-full max-w-2xl">
-					<!-- Preview Header -->
-					<div class="mb-4 flex items-center justify-between">
-						<div>
-							<h3 class="text-sm lg:text-base font-light text-slate-800 tracking-wider mb-1">
-								İMZA ÖNİZLEME
-							</h3>
-							<p class="text-xs text-slate-500">Mail istemcilerinde nasıl görünecek</p>
-						</div>
-						<div class="flex items-center gap-2">
-							<!-- Form validation indicator -->
-							<div class="relative group">
-								<button
-									class={`w-8 h-8 rounded-md flex items-center justify-center shadow-lg transition-all duration-300 ${formIsComplete ? 'bg-gradient-to-br from-emerald-500 to-emerald-600' : 'bg-gradient-to-br from-rose-500 to-rose-600'}`}
-								>
-									{#if formIsComplete}
-										<span class="text-white text-xs">✓</span>
-									{:else}
-										<span class="text-white text-xs">!</span>
-									{/if}
-								</button>
-							</div>
-						</div>
-					</div>
+	<!-- RIGHT: PREVIEW PANEL -->
+<div class="lg:col-span-7 bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6">
+    <div class="w-full max-w-2xl">
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                <h3 class="text-sm lg:text-base font-light text-slate-800 tracking-wider mb-1">İMZA ÖNİZLEME</h3>
+                <p class="text-xs text-slate-500">Mail istemcilerinde görünecek gerçek hali</p>
+            </div>
+            <div class={`w-8 h-8 rounded-md flex items-center justify-center shadow-lg ${formIsComplete ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+                <span class="text-white text-xs">{formIsComplete ? '✓' : '!'}</span>
+            </div>
+        </div>
 
-					<!-- Signature Preview -->
-					<div
-						class="w-full bg-white p-3 lg:p-4 rounded-xl shadow-xl border border-slate-200 mb-4 overflow-x-auto"
-					>
-						<div
-							id="signature-html"
-							class="signature-preview"
-							style="min-width: 300px; max-width: 620px; margin: 0 auto;"
-						>
-							<table
-								cellpadding="0"
-								cellspacing="0"
-								border="0"
-								style="font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333333; line-height: 1.2; width: 100%; max-width: 620px; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;"
-							>
-								<tbody>
-									<tr>
-										<td
-											valign="middle"
-											style="padding: 0; width: 21%; border-right: 2px solid #0891b2; vertical-align: middle;"
-										>
-											<a
-												href="https://{config.social.web}"
-												target="_blank"
-												style="text-decoration: none; display: block;"
-											>
-												<img
-													src={config.mainLogo}
-													width="110"
-													height="45"
-													alt="YEE Logo"
-													style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; max-width: 110px; width: 100%;"
-													class="responsive-logo"
-												/>
-											</a>
-										</td>
+        <!-- Gerçek İmza Render Alanı -->
+        <div class="w-full bg-white p-6 rounded-xl shadow-xl border border-slate-200 mb-4 overflow-x-auto flex justify-center">
+            <div id="signature-html">
+                <table cellpadding="0" cellspacing="0" border="0" width="480" style="border-collapse:collapse; width:480px; table-layout:fixed; background-color:#ffffff; margin:0; padding:0; border-spacing:0;">
+                    <tbody> <!-- HATA ÇÖZÜMÜ: Buraya tbody eklendi -->
+                        <tr>
+                            <!-- SOL: LOGO -->
+                            <td width="100" valign="middle" align="center" style="width:100px; border-right:2px solid #0891b2; padding:0; margin:0; mso-line-height-rule:exactly;">
+                                <img src={config.mainLogo} width="92" height="130" alt="Logo" style="display:block; width:92px; height:130px; border:0;" />
+                            </td>
 
-										<td valign="top" style="padding-left: 20px; width: 79%; vertical-align: top;">
-											<!-- AD SOYAD -->
-											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #164e63; line-height: 1.1; margin: 0; padding: 0 0 2px 0;"
-											>
-												{#if formattedName || formattedSurname}
-													{formattedName}
-													<span style="text-transform: uppercase;">{formattedSurname}</span>
-												{:else}
-													Ad <span style="text-transform: uppercase;">SOYAD</span>
-												{/if}
-											</div>
+                            <!-- ARA BOŞLUK -->
+                            <td width="15" style="width:15px; padding:0; margin:0; line-height:0; font-size:0;">&nbsp;</td>
 
-											<!-- UNVAN -->
-											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #0891b2; font-weight: 700; line-height: 1.3; margin: 0; padding: 0 0 3px 0; letter-spacing: 0.1px;"
-											>
-												{displayTitle || 'Unvan'}
-											</div>
+                            <!-- SAĞ: İÇERİK -->
+                            <td width="365" valign="top" style="width:365px; padding:0; margin:0; vertical-align:top; mso-line-height-rule:exactly;">
+                                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse; border-spacing:0;">
+                                    <tbody>
+                                        <tr><td style="padding:0; margin:0; mso-line-height-rule:exactly; line-height:16px;"><span style="font-family:Arial,sans-serif; font-size:14px; font-weight:bold; color:#164e63;">{formattedName || 'Ad'} {formattedSurname || 'SOYAD'}</span></td></tr>
+                                        <tr><td style="padding:0; margin:0; mso-line-height-rule:exactly; line-height:14px;"><span style="font-family:Arial,sans-serif; font-size:12px; font-weight:bold; color:#0891b2;">{displayTitle || 'Unvan'}</span></td></tr>
+                                        
+                                        {#if selectedUnitName}
+                                            <tr><td style="padding:0 0 4px 0; margin:0; mso-line-height-rule:exactly; line-height:12px;"><span style="font-family:Arial,sans-serif; font-size:11px; font-weight:bold; color:#334155;">{selectedUnitName}</span></td></tr>
+                                        {:else}
+                                            <tr><td height="4" style="font-size:0; line-height:0; padding:0; margin:0;">&nbsp;</td></tr>
+                                        {/if}
 
-											<!-- BİRİM -->
-											{#if selectedUnitName}
-												<div
-													style="font-family: 'Calibri', 'Arial', sans-serif; font-size: 13px; color: #334155; font-weight: 600; line-height: 1.3; margin: 0; padding: 0 0 8px 0; letter-spacing: 0.2px;"
-												>
-													{selectedUnitName}
-												</div>
-											{:else}
-												<div style="height: 8px; font-size: 1px; line-height: 1px;">&nbsp;</div>
-											{/if}
+                                        <!-- ADRES ALANI -->
+                                        <tr>
+                                            <td style="padding:4px 0 2px 0; margin:0; border-top:1px solid #e2e8f0; mso-line-height-rule:exactly; line-height:11px;">
+                                                <span style="font-family:Arial,sans-serif; font-size:10px; color:#334155;">
+                                                    <strong style="color:#0891b2;">Adres:</strong> {addressText ? addressText.split('\n')[0] : 'Adres'}<br/>
+                                                    <span style="display:inline-block; vertical-align:middle;">{addressText ? addressText.split('\n')[1] || '' : ''}</span>
+                                                    {#if locationId}
+                                                        &nbsp;<img src={config.mapIcon} width="10" height="10" style="display:inline-block; vertical-align:middle; margin-bottom:2px;" alt="M" />
+                                                    {/if}
+                                                </span>
+                                            </td>
+                                        </tr>
 
-											<!-- AYRAÇ ÇİZGİSİ -->
-											<div
-												style="border-top: 1px solid #e2e8f0; height: 1px; margin: 0 0 6px 0; padding: 0;"
-											></div>
+                                        <!-- İLETİŞİM -->
+                                        <tr>
+                                            <td style="padding:2px 0 1px 0; margin:0; mso-line-height-rule:exactly; line-height:12px;">
+                                                <span style="font-family:Arial,sans-serif; font-size:10px; color:#334155;">
+                                                    <strong style="color:#0891b2;">Tel:</strong> {phoneText || 'Tel'}{extension ? ' / ' + extension : ''} | <strong style="color:#0891b2;">Faks:</strong> {faxText || '-'}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0 0 6px 0; margin:0; mso-line-height-rule:exactly; line-height:12px;">
+                                                <span style="font-family:Arial,sans-serif; font-size:10px; color:#334155;">
+                                                    <strong style="color:#0891b2;">Web:</strong> <span style="color:#0891b2;">{config.social.web}</span> | <strong style="color:#0891b2;">E-Posta:</strong> <span style="color:#0891b2;">{email}</span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0; margin:0; line-height:0;">
+                                                <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; border-spacing:0;">
+                                                    <tbody>
+                                                        <tr>
+                                                            {#each ['facebook', 'twitter', 'instagram', 'youtube', 'flickr'] as soc}
+                                                                <td width="18" style="width:18px; padding:0; margin:0; line-height:0;"><img src={config.icons[soc]} width="14" height="14" style="display:block; border:0;" alt="i" /></td>
+                                                            {/each}
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-											<!-- ADRES ALANI -->
-											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; color: #334155; line-height: 1.4; margin-bottom: 6px;"
-											>
-												<span style="color: #0891b2; font-weight: 600;">Adres:</span>
-												{#if addressText}
-													{#each addressText.split('\n') as line, i}
-														{#if i > 0}<br />{/if}{line}
-													{/each}
-													&nbsp;
-													<a
-														href={mapsUrl}
-														target="_blank"
-														style="text-decoration: none; display: inline-block; vertical-align: middle; margin-left: 2px;"
-														title="Haritada göster"
-													>
-														<img
-															src={config.mapIcon}
-															width="10"
-															height="10"
-															alt="Google Maps"
-															style="border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; vertical-align: middle;"
-														/>
-													</a>
-												{:else}
-													Lokasyon seçiniz
-												{/if}
-											</div>
-
-											<!-- İLETİŞİM BİLGİLERİ -->
-											<div
-												style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #334155; line-height: 1.5; margin-bottom: 8px;"
-											>
-												<span style="color: #0891b2; font-weight: 600;">Tel:</span>
-												{phoneText || 'Telefon'}
-												{#if extension}
-													/ {extension}
-												{/if}
-												{#if faxText}
-													<span style="color: #cbd5e1;"> |&nbsp; </span>
-													<span style="color: #0891b2; font-weight: 600;">Faks:</span>
-													{faxText}
-												{/if}
-												<br />
-												<span style="color: #0891b2; font-weight: 600;">Web:</span>
-												<a
-													href="https://{config.social.web}"
-													style="color:#06b6d4; text-decoration:none;">{config.social.web}</a
-												>
-												<span style="color: #cbd5e1;"> | </span>
-												<span style="color: #0891b2; font-weight: 600;">E-Posta:</span>
-												<a href="mailto:{email}" style="color:#06b6d4; text-decoration:none;"
-													>{email || 'email@yee.org.tr'}</a
-												>
-											</div>
-
-											<!-- SOSYAL MEDYA İKONLARI TABLOSU -->
-											<table
-												class="social-table"
-												cellpadding="0"
-												cellspacing="0"
-												border="0"
-												style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;"
-											>
-												<tbody>
-													<tr>
-														<td style="padding-right: 6px; padding-bottom: 0;">
-															<a
-																href={config.social.facebook}
-																target="_blank"
-																style="text-decoration: none;"
-															>
-																<img
-																	src={config.icons.facebook}
-																	width="16"
-																	height="16"
-																	alt="Facebook"
-																	style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;"
-																/>
-															</a>
-														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
-															<a
-																href={config.social.twitter}
-																target="_blank"
-																style="text-decoration: none;"
-															>
-																<img
-																	src={config.icons.twitter}
-																	width="16"
-																	height="16"
-																	alt="Twitter"
-																	style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;"
-																/>
-															</a>
-														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
-															<a
-																href={config.social.instagram}
-																target="_blank"
-																style="text-decoration: none;"
-															>
-																<img
-																	src={config.icons.instagram}
-																	width="16"
-																	height="16"
-																	alt="Instagram"
-																	style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;"
-																/>
-															</a>
-														</td>
-														<td style="padding-right: 6px; padding-bottom: 0;">
-															<a
-																href={config.social.youtube}
-																target="_blank"
-																style="text-decoration: none;"
-															>
-																<img
-																	src={config.icons.youtube}
-																	width="16"
-																	height="16"
-																	alt="Youtube"
-																	style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;"
-																/>
-															</a>
-														</td>
-														<td style="padding-bottom: 0;">
-															<a
-																href={config.social.flickr}
-																target="_blank"
-																style="text-decoration: none;"
-															>
-																<img
-																	src={config.icons.flickr}
-																	width="16"
-																	height="16"
-																	alt="Flickr"
-																	style="display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;"
-																/>
-															</a>
-														</td>
-													</tr>
-												</tbody>
-											</table>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-
-					<!-- Copy Button -->
-					<button
-						on:click={copySignature}
-						class="copy-btn w-full py-3 bg-gradient-to-r from-slate-900 to-black hover:from-slate-800 hover:to-slate-900 text-white font-medium rounded-lg shadow-xl hover:shadow-2xl transition-all duration-500 flex items-center justify-center gap-2.5 group relative overflow-hidden text-sm"
-						disabled={!formIsComplete}
-						title={!formIsComplete ? 'Lütfen önce tüm bilgileri doldurun' : 'İmzayı kopyala'}
-					>
-						<span
-							class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-cyan-500/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"
-						></span>
-
-						<span class="relative z-10 flex items-center gap-2.5">
-							{#if copied}
-								<div
-									class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center"
-								>
-									<span class="text-emerald-400 text-xs">✓</span>
-								</div>
-								<span class="text-emerald-400 font-medium">KOPYALANDI!</span>
-							{:else}
-								<div
-									class={`w-5 h-5 rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform duration-300 ${!formIsComplete ? 'bg-slate-600' : 'bg-slate-700'}`}
-								>
-									<span class="text-xs">📋</span>
-								</div>
-								<span
-									class={`group-hover:scale-105 transition-transform text-xs lg:text-sm ${!formIsComplete ? 'text-slate-400' : ''}`}
-								>
-									{!formIsComplete ? 'EKSİK BİLGİ VAR' : 'İMZAYI KOPYALA'}
-								</span>
-							{/if}
-						</span>
-					</button>
-
-					{#if copied}
-						<div class="mt-3 text-center">
-							<p class="text-xs text-emerald-600 font-medium animate-pulse">
-								✓ İmza panonuza kopyalandı! Outlook'ta yapıştırabilirsiniz.
-							</p>
-						</div>
-					{/if}
-				</div>
-			</div>
+        <!-- Kopyala Butonu -->
+        <button
+            on:click={copySignature}
+            class="w-full py-3 bg-gradient-to-r from-slate-900 to-black text-white font-medium rounded-lg shadow-xl hover:shadow-2xl transition-all duration-500 disabled:opacity-50"
+            disabled={!formIsComplete}
+        >
+            {#if copied}
+                <span class="text-emerald-400">✓ KOPYALANDI!</span>
+            {:else}
+                <span>{!formIsComplete ? 'EKSİK BİLGİ VAR' : 'İMZAYI KOPYALA'}</span>
+            {/if}
+        </button>
+    </div>
+</div>
 		</div>
 	</div>
 
