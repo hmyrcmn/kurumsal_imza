@@ -170,47 +170,45 @@ icons: {
   }
 
   // *** DÜZELTİLDİ: STRAPI'DEN AYARLARI ÇEKEN FONKSİYON ***
-  async function fetchGlobalSettings() {
+async function fetchGlobalSettings() {
     try {
-        // DÜZELTİLDİ: Endpoint ismi
         const res = await fetch(`${API_URL}/api/signature-settings`);
+        
+        // Eğer 404 alıyorsak sessizce devam et, varsayılanları bozma
+        if (!res.ok) {
+            console.warn("Ayarlar bulunamadı (404), varsayılanlar kullanılıyor.");
+            return;
+        }
+
         const json = await res.json();
         
-        if (json.data && json.data.attributes) {
-            const attrs = json.data.attributes;
-            
-            // Config objesini API verisiyle güncelle
+        // Strapi v4 ve v5 uyumlu veri okuma
+        const data = json.data?.attributes || json.data;
+
+        if (data) {
             config = {
-                emailDomain: attrs.emailDomain || config.emailDomain,
-                mapIcon: attrs.mapIconUrl || config.mapIcon,
-                mainLogo: attrs.mainLogoUrl || config.mainLogo,
+                ...config,
+                emailDomain: data.emailDomain || config.emailDomain,
+                mapIcon: data.mapIconUrl || config.mapIcon,
+                mainLogo: data.mainLogoUrl || config.mainLogo,
                 social: {
-                    web: attrs.webUrl || config.social.web,
-                    facebook: attrs.facebookUrl || config.social.facebook,
-                    twitter: attrs.twitterUrl || config.social.twitter,
-                    instagram: attrs.instagramUrl || config.social.instagram,
-                    youtube: attrs.youtubeUrl || config.social.youtube,
-                    flickr: attrs.flickrUrl || config.social.flickr
+                    web: data.webUrl || config.social.web,
+                    facebook: data.facebookUrl || config.social.facebook,
+                    twitter: data.twitterUrl || config.social.twitter,
+                    instagram: data.instagramUrl || config.social.instagram,
+                    youtube: data.youtubeUrl || config.social.youtube,
+                    flickr: data.flickrUrl || config.social.flickr
                 },
-              icons: {
-				youtube:   "https://i.ibb.co/xqHrQF9j/youtube-removebg-preview.png",
-				facebook:  "https://i.ibb.co/JZXGTQw/facebook-removebg-preview.png",
-				instagram: "https://i.ibb.co/q2t8DFj/instagram-removebg-preview.png",
-				flickr:    "https://i.ibb.co/cKqVQSJD/flickr-removebg-preview.png",
-				twitter:   "https://i.ibb.co/DPjGpkPR/twitter-removebg-preview.png"
-				},
-                // Virgülle ayrılmış string gelirse array'e çevir
-                triggerKeywords: attrs.triggerKeywords ? attrs.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
-                defaultUnits: attrs.defaultUnits || config.defaultUnits
-            }
+                triggerKeywords: data.triggerKeywords ? data.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
+                defaultUnits: data.defaultUnits || config.defaultUnits
+            };
             
-            // Birim listesini API'den gelenle güncelle
-            if (config.defaultUnits && config.defaultUnits.length > 0) {
+            if (config.defaultUnits?.length > 0) {
                  unitsList = [...config.defaultUnits];
             }
         }
     } catch (e) {
-        console.error("Ayarlar çekilemedi, varsayılanlar kullanılıyor.", e);
+        console.error("Ayarlar çekilirken teknik hata oluştu.", e);
     }
   }
 
@@ -314,7 +312,7 @@ icons: {
       const u = form.ldapUser;
       name = formatNameStandard(u.name);
       surname = formatSurnameStandard(u.surname);
-      
+      console.log("--- [UI] FORM VERİSİ GELDİ ---", form);
       if (u.email.includes('@')) {
           emailPrefix = u.email.split('@')[0];
       } else {
@@ -397,34 +395,42 @@ async function copySignature() {
         showNotificationMessage("Kopyalama hatası!", "error");
     }
 }
-  // --- ON MOUNT ---
-  onMount(async () => {
+onMount(async () => {
     try {
-       // ÖNCE AYARLARI ÇEKİYORUZ (Config doluyor)
+       // 1. AYARLARI ÇEK
        await fetchGlobalSettings();
 
-       const [locRes, jobRes] = await Promise.all([
+       // 2. TÜM VERİLERİ PARALELDE ÇEK (Hız için)
+       // NOT: Strapi'deki koleksiyon adın 'units' ise buraya ekliyoruz
+       const [locRes, jobRes, unitRes] = await Promise.all([
           fetch(`${API_URL}/api/locations`).then(r => r.json()),
-          fetch(`${API_URL}/api/job-titles`).then(r => r.json())
+          fetch(`${API_URL}/api/job-titles`).then(r => r.json()),
+          fetch(`${API_URL}/api/units`).then(r => r.json()) // <--- YENİ EKLEDİK
        ]);
+
        locationsList = normalize(locRes.data) || [];
        jobTitlesList = normalize(jobRes.data) || [];
+
+       // 3. BİRİMLERİ LİSTEYE AKTAR
+       const dynamicUnits = normalize(unitRes.data) || [];
+       if (dynamicUnits.length > 0) {
+           // Eğer Strapi'den birimler gelirse, onları unitsList'e ata
+           // (Burada 'name' alanını aldığını varsayıyorum, Strapi'deki alan adın neyse onu yaz)
+           unitsList = dynamicUnits.map(u => u.name || u.title || u.birimAdi);
+       } else {
+           // Eğer API boş dönerse varsayılanları kullan
+           unitsList = [...config.defaultUnits];
+       }
+
        if(locationsList.length > 0) {
            locationId = locationsList[0].id;
            handleLocationChange();
        }
-       setTimeout(() => {
-         showNotificationMessage("İmza Oluşturucu hazır! Bilgiler Strapi'den çekildi.", "info");
-       }, 1000);
+
+       showNotificationMessage("Veriler güncellendi!", "info");
     } catch(e) {
-      console.error("Başlangıç verileri yüklenirken hata:", e);
-      showNotificationMessage("Başlangıç verileri yüklenirken hata oluştu.", "error");
-    }
-    const token = localStorage.getItem('strapi_jwt');
-    if(token) { 
-      auth.token = token; 
-      isLoggedIn = true; 
-      fetchUserInfo();
+      console.error("Veri yükleme hatası:", e);
+      showNotificationMessage("Veriler çekilirken hata oluştu.", "error");
     }
   });
 

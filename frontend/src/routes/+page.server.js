@@ -1,75 +1,42 @@
-import ActiveDirectory from 'activedirectory2';
 import { fail } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
 
 export const actions = {
-	// Frontend'den 'ldapLogin' adıyla buraya istek atacağız
-	ldapLogin: async ({ request }) => {
-		// LDAP sisteminin aktif olup olmadığını kontrol et
-		if (env.LDAP_ACTIVE !== 'true') {
-			return fail(400, {
-				ldapError: 'Kurumsal giriş (LDAP) sistemi şu anda aktif değildir.'
-			});
-		}
+    ldapLogin: async ({ request, fetch }) => {
+        const data = await request.formData();
+        const email = data.get('ldapEmail');
+        const password = data.get('ldapPassword');
 
-		const data = await request.formData();
-		const email = data.get('ldapEmail');
-		const password = data.get('ldapPassword');
+        console.log("--- [SVELTE] İSTEK ALINDI ---", email);
 
-		if (!email || !password) {
-			return fail(400, { ldapError: 'Lütfen tüm alanları doldurun.' });
-		}
+        if (!email || !password) {
+            return fail(400, { ldapError: 'Kullanıcı adı ve şifre giriniz.' });
+        }
 
-		// Kullanıcı adına domain ekleme (ahmet -> ahmet@yee.gov.tr)
-		let username = email;
-		if (!username.includes('@')) {
-			// username += '@yee.org.tr';
-			username += '@' + env.LDAP_DOMAIN;
-		}
+        try {
+            // DİKKAT: 'localhost' yerine '127.0.0.1' kullandık (Windows için daha garanti)
+            const response = await fetch('http://127.0.0.1:1337/api/ldap/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
 
-		const config = {
-			url: env.LDAP_URL,
-			baseDN: env.LDAP_BASE_DN
-		};
+            const result = await response.json();
+            console.log("--- [SVELTE] STRAPI'DEN DÖNEN YANIT ---", result);
 
-		// LDAP İşlemi (Promise yapısı)
-		return new Promise((resolve) => {
-			const ad = new ActiveDirectory(config);
+            if (!response.ok) {
+                   return fail(response.status, { 
+        ldapError: 'Kurumsal kimlik doğrulama sistemine şu an ulaşılamıyor. Lütfen daha sonra tekrar deneyiniz.' 
+    });
+            }
 
-			// Giriş Denemesi
-			ad.authenticate(username, password, function (err, auth) {
-				if (err) {
-					console.error('LDAP Hatası:', err);
-					resolve(fail(401, { ldapError: 'Giriş yapılamadı. Bilgileri kontrol edin.' }));
-					return;
-				}
-
-				if (auth) {
-					// Şifre doğru, şimdi bilgileri çek
-					ad.findUser(username, function (err, user) {
-						if (err || !user) {
-							resolve(fail(500, { ldapError: 'Bilgiler alınamadı.' }));
-							return;
-						}
-
-						// Başarılı! Verileri Frontend'e yolla
-						resolve({
-							success: true,
-							isLdap: true,
-							ldapUser: {
-								name: user.givenName || '',
-								surname: user.sn || '',
-								title: user.title || '',
-								unit: user.department || '',
-								phone: user.telephoneNumber || '',
-								email: user.mail || email
-							}
-						});
-					});
-				} else {
-					resolve(fail(401, { ldapError: 'Şifre yanlış.' }));
-				}
-			});
-		});
-	}
+            return {
+                success: true,
+                isLdap: true,
+                ldapUser: result.user
+            };
+        } catch (err) {
+            console.error("--- [SVELTE] BAĞLANTI HATASI ---", err.message);
+            return fail(500, { ldapError: 'Backend sunucusuna ulaşılamadı. Strapi çalışıyor mu?' });
+        }
+    }
 };
