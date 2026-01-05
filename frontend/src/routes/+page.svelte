@@ -162,6 +162,22 @@ icons: {
     return data;
   };
 
+  // JWT token'ı localStorage'dan al ve fetch headers'a ekle
+  const getAuthHeaders = () => {
+    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('strapi_jwt') : auth.token;
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
+  };
+
+  // API çağrısı yapan yardımcı fonksiyon (token otomatik eklenir)
+  const fetchWithAuth = async (url, options = {}) => {
+    const headers = { ...getAuthHeaders(), ...options.headers };
+    return fetch(url, { ...options, headers });
+  };
+
   function showNotificationMessage(message, type = "success") {
     notificationMessage = message;
     notificationType = type;
@@ -249,11 +265,11 @@ async function fetchGlobalSettings() {
     if (!auth.token) { showLogin = true; return; }
     isLoading = true;
     try {
-      const meRes = await fetch(`${API_URL}/api/users/me`, { headers: { Authorization: `Bearer ${auth.token}` } });
+      const meRes = await fetchWithAuth(`${API_URL}/api/users/me`);
       if (!meRes.ok) throw new Error("API hatası");
       const meData = await meRes.json();
       
-      const fullRes = await fetch(`${API_URL}/api/users/${meData.id}?populate=*`, { headers: { Authorization: `Bearer ${auth.token}` } });
+      const fullRes = await fetchWithAuth(`${API_URL}/api/users/${meData.id}?populate=*`);
       let user = await fullRes.json();
       
       name = formatNameStandard(user.name || "");
@@ -302,7 +318,11 @@ async function fetchGlobalSettings() {
   function handleGetUserInfo() { isLoggedIn ? fetchUserInfo() : (showLogin = true, showNotificationMessage("Lütfen giriş yapın.", "info")); }
 
   function handleLogout() {
-    auth.token = ""; isLoggedIn = false; localStorage.removeItem('strapi_jwt');
+    auth.token = ""; 
+    isLoggedIn = false; 
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('strapi_jwt');
+    }
     name = ""; surname = ""; emailPrefix = ""; selectedTitleId = ""; selectedUnitName = ""; addressText = "";
     showNotificationMessage("Çıkış yapıldı.", "info");
   }
@@ -396,30 +416,59 @@ async function copySignature() {
     }
 }
 onMount(async () => {
+    // localStorage'dan token'ı al
+    if (typeof localStorage !== 'undefined') {
+      const savedToken = localStorage.getItem('strapi_jwt');
+      if (savedToken) {
+        auth.token = savedToken;
+        isLoggedIn = true;
+      }
+    }
+
     try {
        // 1. AYARLARI ÇEK
        await fetchGlobalSettings();
 
        // 2. TÜM VERİLERİ PARALELDE ÇEK (Hız için)
-       // NOT: Strapi'deki koleksiyon adın 'units' ise buraya ekliyoruz
-       const [locRes, jobRes, unitRes] = await Promise.all([
-          fetch(`${API_URL}/api/locations`).then(r => r.json()),
-          fetch(`${API_URL}/api/job-titles`).then(r => r.json()),
-          fetch(`${API_URL}/api/units`).then(r => r.json()) // <--- YENİ EKLEDİK
+       const [locRes, jobRes, unitPage1] = await Promise.all([
+          fetch(`${API_URL}/api/locations?pagination[pageSize]=100`).then(r => r.json()),
+          fetch(`${API_URL}/api/job-titles?pagination[pageSize]=100`).then(r => r.json()),
+          fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=1`).then(r => r.json())
        ]);
+
+       // Units toplam kaç sayfa var kontrol et
+       const totalPages = unitPage1.meta?.pagination?.pageCount || 1;
+       let allUnits = unitPage1.data || [];
+
+       // Eğer 1'den fazla sayfa varsa, diğer sayfaları da çek
+       if (totalPages > 1) {
+         const additionalPages = await Promise.all(
+           Array.from({ length: totalPages - 1 }, (_, i) =>
+             fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=${i + 2}`).then(r => r.json())
+           )
+         );
+         additionalPages.forEach(res => {
+           allUnits = [...allUnits, ...(res.data || [])];
+         });
+       }
+
+       console.log("📍 Locations:", locRes);
+       console.log("📋 Job Titles:", jobRes);
+       console.log("🏢 Units (tüm sayfalar):", { data: allUnits, totalCount: allUnits.length });
 
        locationsList = normalize(locRes.data) || [];
        jobTitlesList = normalize(jobRes.data) || [];
 
        // 3. BİRİMLERİ LİSTEYE AKTAR
-       const dynamicUnits = normalize(unitRes.data) || [];
+       const dynamicUnits = normalize(allUnits) || [];
        if (dynamicUnits.length > 0) {
            // Eğer Strapi'den birimler gelirse, onları unitsList'e ata
-           // (Burada 'name' alanını aldığını varsayıyorum, Strapi'deki alan adın neyse onu yaz)
            unitsList = dynamicUnits.map(u => u.name || u.title || u.birimAdi);
+           console.log("✅ Birimler API'den yüklendi:", unitsList.length, "tane");
        } else {
            // Eğer API boş dönerse varsayılanları kullan
            unitsList = [...config.defaultUnits];
+           console.log("⚠️ API boş döndü, varsayılan birimler kullanılıyor");
        }
 
        if(locationsList.length > 0) {
@@ -429,7 +478,7 @@ onMount(async () => {
 
        showNotificationMessage("Veriler güncellendi!", "info");
     } catch(e) {
-      console.error("Veri yükleme hatası:", e);
+      console.error("❌ Veri yükleme hatası:", e);
       showNotificationMessage("Veriler çekilirken hata oluştu.", "error");
     }
   });
