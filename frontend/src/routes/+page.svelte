@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { fade, slide, scale } from 'svelte/transition';
   import { enhance } from '$app/forms';
+  import SearchableSelect from '$lib/SearchableSelect.svelte';
 
   export let form; // Serverdan gelen cevabı tutar
 
@@ -705,23 +706,22 @@ onMount(async () => {
 					<!-- Title -->
 					<div>
 						<label class={labelStyle}>Unvan</label>
-						<div class="relative">
-							<select
-								bind:value={selectedTitleId}
-								class="{inputStyle} appearance-none cursor-pointer pr-10"
-							>
-								<option value="" disabled selected>Listeden seçiniz...</option>
-								{#each jobTitlesList as job}
-									<option value={job.id} class="bg-gray-900">
-										{job.titleTR}
-										{job.titleEN ? `/ ${job.titleEN}` : ''}
-									</option>
-								{/each}
-								<option value="other" class="bg-gray-900 font-medium text-cyan-400"
-									>— Diğer / Manuel Giriş —</option
-								>
-							</select>
-						</div>
+						<SearchableSelect
+							items={[
+								...jobTitlesList.map(j => ({
+									id: j.id,
+									label: `${j.titleTR}${j.titleEN ? ' / ' + j.titleEN : ''}`
+								})),
+								{ id: 'other', label: '— Diğer / Manuel Giriş —' }
+							]}
+							displayValue={displayTitle}
+							placeholder="Listeden seçiniz..."
+							searchPlaceholder="Unvan ara..."
+							on:select={(e) => {
+								selectedTitleId = e.detail.value;
+								customTitleInput = '';
+							}}
+						/>
 					</div>
 
 					<!-- Custom Title -->
@@ -742,35 +742,36 @@ onMount(async () => {
 							transition:slide
 							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2"
 						>
-							<label class={labelStyle}>Birim</label>
-							<div class="relative">
-								<select
-									bind:value={selectedUnitName}
-									class="w-full bg-black/20 border border-cyan-500/20 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/30 focus:border-cyan-500/30 transition-all duration-300 text-xs appearance-none cursor-pointer pr-10"
-								>
-									<option value="">Birim seçiniz...</option>
-									{#each unitsList as unit}
-										<option value={unit} class="bg-gray-900">{unit}</option>
-									{/each}
-								</select>
-							</div>
+							<SearchableSelect
+								items={unitsList}
+								displayValue={selectedUnitName}
+								placeholder="Birim seçiniz..."
+								searchPlaceholder="Birim ara..."
+								containerClass="w-full"
+								label="Birim"
+								on:select={(e) => {
+									selectedUnitName = e.detail.label;
+								}}
+							/>
 						</div>
 					{/if}
 
 					<!-- Location -->
 					<div>
 						<label class={labelStyle}>Lokasyon</label>
-						<div class="relative">
-							<select
-								bind:value={locationId}
-								on:change={handleLocationChange}
-								class="{inputStyle} appearance-none cursor-pointer pr-10"
-							>
-								{#each locationsList as l}
-									<option value={l.id} class="bg-gray-900">{l.title}</option>
-								{/each}
-							</select>
-						</div>
+						<SearchableSelect
+							items={locationsList.map(l => ({
+								id: l.id,
+								label: l.title
+							}))}
+							displayValue={locationsList.find(l => l.id === locationId)?.title || ''}
+							placeholder="Lokasyon seçiniz..."
+							searchPlaceholder="Lokasyon ara..."
+							on:select={(e) => {
+								locationId = e.detail.value;
+								handleLocationChange();
+							}}
+						/>
 					</div>
 
 					<!-- Phone & Extension -->
