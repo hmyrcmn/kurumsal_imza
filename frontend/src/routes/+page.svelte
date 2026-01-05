@@ -119,6 +119,16 @@ icons: {
 
   // --- SENİN KURALLARIN: E-POSTA MANTIĞI ---
   const trToEn = (t) => t?.replace(/ğ/g,"g").replace(/Ğ/g,"G").replace(/ü/g,"u").replace(/Ü/g,"U").replace(/ş/g,"s").replace(/Ş/g,"S").replace(/ı/g,"i").replace(/İ/g,"i").replace(/ö/g,"o").replace(/Ö/g,"O").replace(/ç/g,"c").replace(/Ç/g,"C").replace(/\s+/g,"").toLowerCase() || "";
+  
+  // Ad-soyad değiştiğinde, manuel mail düzenlemesi yapılmadıysa emailPrefix'i sıfırla
+  $: {
+    if (name && surname && !isEmailEdited) {
+      const cleanName = trToEn(formattedName).toLowerCase().replace(/\s+/g, '');
+      const cleanSurname = trToEn(formattedSurname).toLowerCase().replace(/\s+/g, '');
+      emailPrefix = `${cleanName}.${cleanSurname}`.replace(/\.{2,}/g, '.');
+    }
+  }
+
   $: if (emailPrefix) {
     emailPrefix = emailPrefix
       .replace(/@/g, '')          // @ yasak
@@ -127,12 +137,6 @@ icons: {
       .replace(/^\./, '')         // başta . olamaz
       .replace(/\.$/, '')         // sonda . olamaz
       .toLowerCase();
-  }
-
-  $: if (name && surname && !isEmailEdited) {
-    const cleanName = trToEn(formattedName).toLowerCase().replace(/\s+/g, '');
-    const cleanSurname = trToEn(formattedSurname).toLowerCase().replace(/\s+/g, '');
-    emailPrefix = `${cleanName}.${cleanSurname}`.replace(/\.{2,}/g, '.');
   }
 
   // DİNAMİK DOMAIN: config.emailDomain kullanıyoruz
@@ -686,7 +690,14 @@ onMount(async () => {
 							<!-- Sol Taraf: Kullanıcı Adı Girişi -->
 							<input
 								bind:value={emailPrefix}
-								on:input={() => (isEmailEdited = true)}
+								on:input={() => {
+									// Eğer emailPrefix boşsa, otomatik oluşturmaya dön
+									if (!emailPrefix.trim()) {
+										isEmailEdited = false;
+									} else {
+										isEmailEdited = true;
+									}
+								}}
 								class="{inputStyle} rounded-r-none border-r-0 text-right pr-1 focus:z-10"
 								placeholder="ad.soyad"
 							/>
