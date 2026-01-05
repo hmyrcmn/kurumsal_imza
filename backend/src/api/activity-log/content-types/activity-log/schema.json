@@ -1,0 +1,71 @@
+{
+  "kind": "collectionType",
+  "collectionName": "activity_logs",
+  "info": {
+    "singularName": "activity-log",
+    "pluralName": "activity-logs",
+    "displayName": "Activity Log",
+    "description": "Kullanıcı işlemlerinin kaydedildiği log tablosu"
+  },
+  "options": {
+    "increments": true,
+    "timestamps": true,
+    "draftandpublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "action": {
+      "type": "string",
+      "required": true,
+      "maxLength": 100,
+      "minLength": 1,
+      "default": "UNKNOWN"
+    },
+    "description": {
+      "type": "text",
+      "required": true
+    },
+    "userId": {
+      "type": "integer",
+      "required": false
+    },
+    "userName": {
+      "type": "string",
+      "required": false,
+      "maxLength": 255
+    },
+    "userEmail": {
+      "type": "email",
+      "required": false
+    },
+    "entityType": {
+      "type": "string",
+      "required": false,
+      "maxLength": 100
+    },
+    "entityId": {
+      "type": "integer",
+      "required": false
+    },
+    "entityName": {
+      "type": "string",
+      "required": false,
+      "maxLength": 500
+    },
+    "ipAddress": {
+      "type": "string",
+      "required": false,
+      "maxLength": 45
+    },
+    "statusCode": {
+      "type": "integer",
+      "required": false,
+      "default": 200
+    },
+    "timestamp": {
+      "type": "datetime",
+      "required": true,
+      "default": "now"
+    }
+  }
+}
