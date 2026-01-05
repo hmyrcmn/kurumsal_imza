@@ -159,7 +159,7 @@ icons: {
   const normalize = (data) => {
     if (!data) return null;
     if (Array.isArray(data)) return data.map(normalize);
-    if (data.attributes) return { id: data.id, ...data.attributes, ...normalize(data.attributes) };
+    if (data.attributes) return { id: data.id, ...data.attributes };
     return data;
   };
 
