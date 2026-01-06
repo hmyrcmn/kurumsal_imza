@@ -82,8 +82,8 @@ icons: {
       ? customTitleInput 
       : (selectedTitleObj ? `${selectedTitleObj.titleTR}${selectedTitleObj.titleEN ? ' / ' + selectedTitleObj.titleEN : ''}` : "");
 
-  // DİNAMİK TETİKLEYİCİ: Artık config.triggerKeywords üzerinden kontrol ediyoruz.
-  $: showUnitSelect = (selectedTitleId === 'other') || (selectedTitleObj && config.triggerKeywords.some(k => selectedTitleObj?.titleTR?.includes(k.trim()))); // DÜZELTİLDİ: Optional chaining
+  // DİNAMİK TETİKLEYİCİ: "Başkan" ve "Başkan Yardımcısı" için birim alanı gizle
+  $: showUnitSelect = (selectedTitleId === 'other') || (selectedTitleObj && !selectedTitleObj?.titleTR?.includes('Başkan')); 
 
   $: if (!showUnitSelect && selectedTitleId !== 'other') {
       selectedUnitName = "";
@@ -150,9 +150,10 @@ icons: {
   $: email = `${emailPrefix}@${config.emailDomain}`;
 
   // Form validasyonu
+  // Not: Birim zorunlu sadece başkan değilse. Başkan için birim görünmez ve zorunlu değil.
   $: formIsComplete = Boolean(
     name.trim() && surname.trim() && emailPrefix.trim() && displayTitle.trim() && phoneText.trim() && locationId &&
-    (!showUnitSelect || (showUnitSelect && selectedUnitName.trim()))
+    (!showUnitSelect || selectedUnitName.trim()) // Birim zorunlu sadece gösteriliyorsa
   );
 
   function handleLocationChange() {
@@ -442,10 +443,12 @@ onMount(async () => {
        await fetchGlobalSettings();
 
        // 2. TÜM VERİLERİ PARALELDE ÇEK (Hız için)
+       // CACHE SORUNU FİXİ: URL'ye timestamp ekle (cache bypass)
+       const timestamp = Date.now();
        const [locRes, jobRes, unitPage1] = await Promise.all([
-          fetch(`${API_URL}/api/locations?pagination[pageSize]=100`).then(r => r.json()),
-          fetch(`${API_URL}/api/job-titles?pagination[pageSize]=100`).then(r => r.json()),
-          fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=1`).then(r => r.json())
+          fetch(`${API_URL}/api/locations?pagination[pageSize]=100&t=${timestamp}`).then(r => r.json()),
+          fetch(`${API_URL}/api/job-titles?pagination[pageSize]=100&t=${timestamp}`).then(r => r.json()),
+          fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=1&t=${timestamp}`).then(r => r.json())
        ]);
 
        // Units toplam kaç sayfa var kontrol et
@@ -456,7 +459,7 @@ onMount(async () => {
        if (totalPages > 1) {
          const additionalPages = await Promise.all(
            Array.from({ length: totalPages - 1 }, (_, i) =>
-             fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=${i + 2}`).then(r => r.json())
+             fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=${i + 2}&t=${timestamp}`).then(r => r.json())
            )
          );
          additionalPages.forEach(res => {
@@ -766,13 +769,13 @@ onMount(async () => {
 							transition:slide
 							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2"
 						>
+							<label class={labelStyle}>Birim <span class="text-cyan-400/50">(İsteğe Bağlı)</span></label>
 							<SearchableSelect
 								items={unitsList}
 								displayValue={selectedUnitName}
 								placeholder="Birim seçiniz..."
 								searchPlaceholder="Birim ara..."
 								containerClass="w-full"
-								label="Birim"
 								openDirection="up"
 								on:select={(e) => {
 									selectedUnitName = e.detail.label;
