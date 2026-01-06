@@ -495,7 +495,7 @@ onMount(async () => {
     }
   });
 
-  const glassCard = "bg-white/5 backdrop-blur-[40px] border border-white/10 rounded-xl lg:rounded-2xl shadow-xl overflow-hidden";
+  const glassCard = "bg-white/5 backdrop-blur-[40px] border border-white/10 rounded-xl lg:rounded-2xl shadow-xl overflow-visible";
   const inputStyle = "w-full bg-black/10 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/20 focus:border-cyan-500/30 transition-all duration-300 text-xs lg:text-sm";
   const labelStyle = "text-[9px] lg:text-[10px] font-semibold text-cyan-400/70 uppercase tracking-widest mb-1.5 block";
   const buttonStyle = "bg-gradient-to-r from-cyan-600/90 to-blue-600/90 hover:from-cyan-500 hover:to-blue-500 text-white px-3.5 py-2 rounded-lg text-xs font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10";
@@ -630,8 +630,8 @@ onMount(async () => {
 	</div>
 
 	<!-- MAIN CONTENT -->
-	<div class="w-full max-w-6xl mt-16 lg:mt-20 px-2 lg:px-0">
-		<div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
+	<div class="w-full max-w-6xl mt-0 lg:mt-2 px-2 lg:px-0">
+  <div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
 			<!-- LEFT: FORM PANEL -->
 			<div
 				class="lg:col-span-5 py-2 px-3 lg:py-4 lg:px-6 border-r border-white/5 bg-gradient-to-b from-white/5 to-transparent"
@@ -773,6 +773,7 @@ onMount(async () => {
 								searchPlaceholder="Birim ara..."
 								containerClass="w-full"
 								label="Birim"
+								openDirection="up"
 								on:select={(e) => {
 									selectedUnitName = e.detail.label;
 								}}
@@ -784,6 +785,7 @@ onMount(async () => {
 					<div>
 						<label class={labelStyle}>Lokasyon</label>
 						<SearchableSelect
+						openDirection="up"
 							items={locationsList.map(l => ({
 								id: l.id,
 								label: l.title
@@ -1045,10 +1047,10 @@ onMount(async () => {
 	{#if showLogin}
 		<div
 			transition:scale={{ duration: 300 }}
-			class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xl flex items-center justify-center p-4"
+			class="fixed inset-0 z-[90] bg-black/60 backdrop-blur-xl flex items-center justify-center p-4"
 		>
 			<div
-				class="bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-6 w-full max-w-sm relative shadow-2xl"
+				class="bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-6 w-full max-w-sm relative shadow-2xl z-[100]"
 			>
 				<button
 					on:click={() => (showLogin = false)}
@@ -1278,4 +1280,5 @@ onMount(async () => {
     50% { transform: scale(0.98); }
     100% { transform: scale(1); }
   }
+  
 </style>
