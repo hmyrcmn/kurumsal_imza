@@ -14,6 +14,10 @@ module.exports = createCoreController('api::location.location', {
     ctx.set('Expires', '0');
     ctx.set('Surrogate-Control', 'no-store');
     
+    // Published ve Draft verileri dahil et
+    ctx.query.publicationState = 'live';
+    ctx.query.populate = '*';
+    
     return await super.find(ctx);
   }
 });

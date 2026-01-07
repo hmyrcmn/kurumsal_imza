@@ -54,8 +54,17 @@ module.exports = {
 
     } catch (err) {
       console.log("--- [STRAPI] HATA DETAYI:", err.message);
-      // Eğer hala timeout alıyorsan mesajı frontend'e gönder
-      return ctx.unauthorized('LDAP Sunucusuna bağlanılamadı (Zaman aşımı). Lütfen VPN kontrol edin.');
+      
+      // Hata türüne göre uygun mesaj göster
+      if (err.message && err.message.includes('timeout')) {
+        return ctx.unauthorized('LDAP Sunucusuna bağlanılamadı (Zaman aşımı). Lütfen VPN kontrol edin.');
+      } else if (err.message && err.message.includes('authentication')) {
+        return ctx.unauthorized('Hatalı kullanıcı adı veya şifre.');
+      } else if (err.message && err.message.includes('Kullanıcı bulunamadı')) {
+        return ctx.unauthorized('Bu kullanıcı LDAP sisteminde kayıtlı değildir.');
+      } else {
+        return ctx.unauthorized(`LDAP hatası: ${err.message || 'Bilinmeyen hata'}`);
+      }
     }
   },
 };

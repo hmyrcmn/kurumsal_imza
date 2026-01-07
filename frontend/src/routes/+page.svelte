@@ -82,12 +82,22 @@ icons: {
       ? customTitleInput 
       : (selectedTitleObj ? `${selectedTitleObj.titleTR}${selectedTitleObj.titleEN ? ' / ' + selectedTitleObj.titleEN : ''}` : "");
 
-  // DİNAMİK TETİKLEYİCİ: "Başkan" ve "Başkan Yardımcısı" için birim alanı gizle
-  $: showUnitSelect = (selectedTitleId === 'other') || (selectedTitleObj && !selectedTitleObj?.titleTR?.includes('Başkan')); 
+	  // DİNAMİK TETİKLEYİCİ: Sadece tam olarak "Başkan" ve "Başkan Yardımcısı" için birim alanı gizle
+	$: showUnitSelect = (selectedTitleId === 'other') || 
+					(selectedTitleObj && 
+						!['Başkan', 'Başkan Yardımcısı'].includes(selectedTitleObj.titleTR));
 
-  $: if (!showUnitSelect && selectedTitleId !== 'other') {
-      selectedUnitName = "";
-  }
+	$: if (!showUnitSelect && selectedTitleId !== 'other') { 
+		selectedUnitName = "";
+	}
+//   // DİNAMİK TETİKLEYİCİ: "Başkan" ve "Başkan Yardımcısı" için birim alanı gizle
+//   $: showUnitSelect = (selectedTitleId === 'other') || (selectedTitleObj && !selectedTitleObj?.titleTR?.includes('Başkan')); 
+
+//   $: if (!showUnitSelect && selectedTitleId !== 'other') {
+//       selectedUnitName = "";
+//   }
+
+
 
   // --- SENİN KURALLARIN: FORMATLAMA FONKSİYONLARI ---
   const formatNameStandard = (str) => {
@@ -183,14 +193,29 @@ icons: {
   };
 
   // JWT token'ı localStorage'dan al ve fetch headers'a ekle
-  const getAuthHeaders = () => {
-    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('strapi_jwt') : auth.token;
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    return headers;
-  };
+	const getAuthHeaders = () => {
+	let token = '';
+	
+	// 1. Önce aktif auth.state'deki token'a bak (en güncel)
+	if (auth.token) {
+		token = auth.token;
+		console.log("✅ Token auth.state'den kullanıldı");
+	} 
+	// 2. Sonra localStorage'a bak (fallback)
+	else if (typeof window !== 'undefined' && window.localStorage) {
+		token = localStorage.getItem('strapi_jwt') || '';
+		if (token) console.log("✅ Token localStorage'dan kullanıldı");
+	}
+	
+	const headers = { 'Content-Type': 'application/json' };
+	if (token) {
+		headers['Authorization'] = `Bearer ${token}`;
+		console.log("🔐 Authorization header eklendi");
+	} else {
+		console.warn("❌ Token bulunamadı!");
+	}
+	return headers;
+	};
 
   // API çağrısı yapan yardımcı fonksiyon (token otomatik eklenir)
   const fetchWithAuth = async (url, options = {}) => {
@@ -263,89 +288,195 @@ async function fetchGlobalSettings() {
     return foundUnit || null;
   }
 
-  async function handleLogin() {
-    if(!auth.email || !auth.password) { showNotificationMessage("Lütfen bilgilerinizi giriniz.", "error"); return; }
-    isLoading = true;
-    try {
-      const res = await fetch(`${API_URL}/api/auth/local`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ identifier: auth.email, password: auth.password })
-      });
-      const data = await res.json();
-      if(data.jwt) {
-        auth.token = data.jwt; isLoggedIn = true; showLogin = false;
-        localStorage.setItem('strapi_jwt', data.jwt);
-        showNotificationMessage("Başarıyla giriş yapıldı!", "success");
-        await fetchUserInfo();
-      } else { showNotificationMessage("Giriş başarısız.", "error"); }
-    } catch(e) { showNotificationMessage("Sunucu hatası.", "error"); } finally { isLoading = false; }
+	async function handleLogin() {
+	if(!auth.email || !auth.password) { 
+		showNotificationMessage("Lütfen bilgilerinizi giriniz.", "error"); 
+		return; 
+	}
+	
+	isLoading = true;
+	try {
+		// ✅ RESPONSE'U TANIMLA
+		const response = await fetch(`${API_URL}/api/auth/local`, {
+		method: 'POST', 
+		headers: {'Content-Type': 'application/json'},
+		body: JSON.stringify({ 
+			identifier: auth.email, 
+			password: auth.password 
+		})
+		});
+		
+		// ✅ DATA'YI TANIMLA
+		const data = await response.json();
+		
+		if (!response.ok) {
+		throw new Error(data.error?.message || "Giriş başarısız");
+		}
+		
+		if(data.jwt) {
+		// ✅ HER İKİ YERE DE KAYDET
+		auth.token = data.jwt;
+		if (typeof localStorage !== 'undefined') {
+			localStorage.setItem('strapi_jwt', data.jwt);
+			console.log("✅ Token hem auth.state'a hem localStorage'a kaydedildi");
+		}
+		isLoggedIn = true;
+		showLogin = false;
+		
+		await fetchUserInfo();
+		showNotificationMessage("✓ Başarıyla giriş yapıldı!", "success");
+		} else {
+		throw new Error("Token alınamadı");
+		}
+	} catch(e) {
+		console.error("Login error:", e);
+		showNotificationMessage(e.message || "Giriş hatası", "error");
+	} finally {
+		isLoading = false;
+	}
+	}
+
+async function fetchUserInfo() {
+  console.log("🔧 fetchUserInfo çalıştırılıyor");
+  
+  // ✅ ÖNCE EN GÜNCEL TOKEN'I KONTROL ET
+  if (!auth.token) {
+    console.log("🔄 auth.token boş, localStorage kontrol ediliyor");
+    if (typeof localStorage !== 'undefined') {
+      const savedToken = localStorage.getItem('strapi_jwt');
+      if (savedToken) {
+        auth.token = savedToken;
+        console.log("✅ Token localStorage'dan auth.state'a yüklendi");
+      }
+    }
   }
 
-  async function fetchUserInfo() {
-    if (!auth.token) { showLogin = true; return; }
-    isLoading = true;
-    try {
-      const meRes = await fetchWithAuth(`${API_URL}/api/users/me`);
-      if (!meRes.ok) throw new Error("API hatası");
-      const meData = await meRes.json();
-      
-      const fullRes = await fetchWithAuth(`${API_URL}/api/users/${meData.id}?populate=*`);
-      let user = await fullRes.json();
-      
-      name = formatNameStandard(user.name || "");
-      surname = formatSurnameStandard(user.surname || "");
-      extension = (user.extension || "").replace(/[^0-9]/g, '').slice(0, 5);
+  if (!auth.token) {
+    console.error("❌ Token yok! Login ekranı gösteriliyor");
+    handleLogout();
+    showLogin = true;
+    showNotificationMessage("⚠️ Lütfen tekrar giriş yapın", "error");
+    return;
+  }
 
-      if(user.email) { emailPrefix = user.email.split('@')[0]; isEmailEdited = true; }
-
-      if(user.job_title || user.jobTitle) {
-         const uJob = user.job_title || user.jobTitle;
-         const found = jobTitlesList.find(j => j.id === uJob.id || j.titleTR === uJob.titleTR);
-         if(found) selectedTitleId = found.id;
-         else { selectedTitleId = "other"; customTitleInput = uJob.titleTR || uJob.title || ""; }
+  isLoading = true;
+  try {
+    const meRes = await fetchWithAuth(`${API_URL}/api/users/me`);
+    
+    if (!meRes.ok) {
+      const errorData = await meRes.json().catch(() => null);
+      console.error("API Error Response:", errorData);
+      
+      // Token geçersizse
+      if (meRes.status === 401 || meRes.status === 403) {
+        console.error("Token geçersiz, logout yapılıyor");
+        handleLogout();
+        throw new Error("Oturum süresi doldu, tekrar giriş yapın");
       }
-
-      if(user.unit) {
-        const matchedUnit = findMatchingUnit(user.unit, unitsList);
-        if (matchedUnit) {
-            selectedUnitName = matchedUnit;
+      
+      throw new Error(`API hatası: ${meRes.status}`);
+    }
+    
+    const meData = await meRes.json();
+    console.log("✅ Kullanıcı verisi alındı:", meData);
+    
+    const fullRes = await fetchWithAuth(`${API_URL}/api/users/${meData.id}?populate=*`);
+    if (!fullRes.ok) throw new Error("Kullanıcı bilgileri alınamadı");
+    
+    let user = await fullRes.json();
+    name = formatNameStandard(user.name || "");
+    surname = formatSurnameStandard(user.surname || "");
+    extension = (user.extension || "").replace(/[^0-9]/g, '').slice(0, 5);
+    
+    if(user.email) { 
+      emailPrefix = user.email.split('@')[0]; 
+      isEmailEdited = true; 
+    }
+    
+    // Job Title
+    if(user.job_title || user.jobTitle) {
+      const uJob = user.job_title || user.jobTitle;
+      const found = jobTitlesList.find(j => {
+        if (typeof uJob === 'object') {
+          return j.id === uJob.id || j.id === uJob?.data?.id || j.titleTR === uJob.titleTR || j.titleTR === uJob?.attributes?.titleTR;
+        }
+        return j.id === uJob;
+      });
+      if(found) selectedTitleId = found.id;
+      else {
+        selectedTitleId = "other";
+        customTitleInput = (typeof uJob === 'object' ? (uJob.titleTR || uJob?.attributes?.titleTR || uJob.title || '') : uJob) || "";
+      }
+    }
+    
+    // Unit
+    if(user.unit) {
+      const matchedUnit = findMatchingUnit(user.unit, unitsList);
+      if (matchedUnit) {
+        selectedUnitName = matchedUnit;
+      } else {
+        let uName = '';
+        if (typeof user.unit === 'object') {
+          uName = user.unit.name || user.unit?.attributes?.name || user.unit.title || '';
         } else {
-            let uName = '';
-            if (typeof user.unit === 'object') {
-                uName = user.unit.name || user.unit.title || JSON.stringify(user.unit);
-            } else {
-                uName = user.unit;
-            }
-            if (uName && !unitsList.includes(uName)) {
-                unitsList.push(uName);
-            }
-            selectedUnitName = uName;
+          uName = user.unit;
+        }
+        if (uName && uName.trim() && !unitsList.includes(uName)) {
+          unitsList = [...unitsList, uName];
+        }
+        if (uName && uName.trim()) selectedUnitName = uName;
+      }
+    }
+    
+    // Location
+    if(user.location) {
+      const locObj = typeof user.location === 'object' ? user.location : null;
+      const uLocTitle = locObj?.title || locObj?.attributes?.title;
+      if (uLocTitle) {
+        const foundLoc = locationsList.find(l => l.title === uLocTitle);
+        if(foundLoc) {
+          locationId = foundLoc.id;
+          handleLocationChange();
         }
       }
-      
-      if(user.location) {
-         const uLocTitle = user.location.title;
-         const foundLoc = locationsList.find(l => l.title === uLocTitle);
-         if(foundLoc) { locationId = foundLoc.id; handleLocationChange(); }
-      }
-      showNotificationMessage("Bilgileriniz getirildi!", "success");
-    } catch(e) { 
-      if(e.message.includes("Forbidden")) { handleLogout(); } 
-      else { showNotificationMessage("Bilgi alma hatası.", "error"); }
-    } finally { isLoading = false; }
+    }
+    
+    showNotificationMessage("✓ Bilgileriniz getirildi!", "success");
+    
+  } catch(e) {
+    console.error("❌ fetchUserInfo hatası:", e.message);
+    showNotificationMessage("Bilgi alma hatası: " + e.message, "error");
+    
+    // Token geçersizse logout yap
+    if(e.message.includes("Oturum süresi") || 
+       e.message.includes("401") || 
+       e.message.includes("403")) {
+      handleLogout();
+    }
+  } finally {
+    isLoading = false;
   }
+}
 
   function handleGetUserInfo() { isLoggedIn ? fetchUserInfo() : (showLogin = true, showNotificationMessage("Lütfen giriş yapın.", "info")); }
 
-  function handleLogout() {
-    auth.token = ""; 
-    isLoggedIn = false; 
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('strapi_jwt');
-    }
-    name = ""; surname = ""; emailPrefix = ""; selectedTitleId = ""; selectedUnitName = ""; addressText = ""; locationId = "";
-    showNotificationMessage("Çıkış yapıldı.", "info");
+function handleLogout() {
+  auth.token = "";
+  isLoggedIn = false;
+  
+  // ✅ HER İKİ YERDEN DE TEMİZLE
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem('strapi_jwt');
+    console.log("🧹 Token localStorage'dan temizlendi");
   }
+  
+  // Form verilerini sıfırla
+  name = ""; surname = ""; emailPrefix = ""; 
+  selectedTitleId = ""; selectedUnitName = ""; 
+  addressText = ""; locationId = "";
+  
+  showNotificationMessage("✅ Çıkış yapıldı", "info");
+}
 
   // --- SERVER LDAP RESPONSE (SENİN KURALLARIN) ---
   $: if (form?.success && form?.isLdap) {
@@ -467,11 +598,25 @@ onMount(async () => {
        // 2. TÜM VERİLERİ PARALELDE ÇEK (Hız için)
        // CACHE SORUNU FİXİ: URL'ye timestamp ekle (cache bypass)
        const timestamp = Date.now();
-       const [locRes, jobRes, unitPage1] = await Promise.all([
-          fetch(`${API_URL}/api/locations?pagination[pageSize]=100&t=${timestamp}`).then(r => r.json()),
-          fetch(`${API_URL}/api/job-titles?pagination[pageSize]=100&t=${timestamp}`).then(r => r.json()),
-          fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=1&t=${timestamp}`).then(r => r.json())
-       ]);
+       // Try-catch ile her API çağrısını güvenli hale getir
+       let locRes, jobRes, unitPage1;
+       
+       try {
+          const responses = await Promise.all([
+             fetch(`${API_URL}/api/locations?pagination[pageSize]=1000&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e })),
+             fetch(`${API_URL}/api/job-titles?pagination[pageSize]=1000&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e })),
+             fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=1&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e, meta: { pagination: { pageCount: 1 } } }))
+          ]);
+          
+          locRes = responses[0];
+          jobRes = responses[1];
+          unitPage1 = responses[2];
+       } catch (fetchError) {
+          console.error("API çağrı hatası:", fetchError);
+          locRes = { data: [] };
+          jobRes = { data: [] };
+          unitPage1 = { data: [], meta: { pagination: { pageCount: 1 } } };
+       }
 
        // Units toplam kaç sayfa var kontrol et
        const totalPages = unitPage1.meta?.pagination?.pageCount || 1;
@@ -479,19 +624,25 @@ onMount(async () => {
 
        // Eğer 1'den fazla sayfa varsa, diğer sayfaları da çek
        if (totalPages > 1) {
-         const additionalPages = await Promise.all(
-           Array.from({ length: totalPages - 1 }, (_, i) =>
-             fetch(`${API_URL}/api/units?pagination[pageSize]=100&pagination[page]=${i + 2}&t=${timestamp}`).then(r => r.json())
-           )
-         );
-         additionalPages.forEach(res => {
-           allUnits = [...allUnits, ...(res.data || [])];
-         });
+         try {
+           const additionalPages = await Promise.all(
+             Array.from({ length: totalPages - 1 }, (_, i) =>
+               fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=${i + 2}&t=${timestamp}`)
+                 .then(r => r.json())
+                 .catch(e => ({ data: [], error: e }))
+             )
+           );
+           additionalPages.forEach(res => {
+             allUnits = [...allUnits, ...(res.data || [])];
+           });
+         } catch (pageError) {
+           console.warn("Ek sayfalarda hata:", pageError);
+         }
        }
 
-       console.log("📍 Locations:", locRes);
-       console.log("📋 Job Titles:", jobRes);
-       console.log("🏢 Units (tüm sayfalar):", { data: allUnits, totalCount: allUnits.length });
+       console.log("📍 Locations:", locRes.data?.length || 0, "items");
+       console.log("📋 Job Titles:", jobRes.data?.length || 0, "items");
+       console.log("🏢 Units:", allUnits.length, "items");
 
        locationsList = normalize(locRes.data) || [];
        jobTitlesList = normalize(jobRes.data) || [];
@@ -500,8 +651,12 @@ onMount(async () => {
        const dynamicUnits = normalize(allUnits) || [];
        if (dynamicUnits.length > 0) {
            // Eğer Strapi'den birimler gelirse, onları unitsList'e ata
-           unitsList = dynamicUnits.map(u => u.name || u.title || u.birimAdi);
-           console.log("✅ Birimler API'den yüklendi:", unitsList.length, "tane");
+           unitsList = dynamicUnits.map(u => u.name || u.title || u.birimAdi).filter(n => n && n.trim());
+           console.log("✅ Veriler başarıyla yüklendi:", {
+             units: unitsList.length,
+             jobTitles: jobTitlesList.length,
+             locations: locationsList.length
+           });
        } else {
            // Eğer API boş dönerse varsayılanları kullan
            unitsList = [...config.defaultUnits];
@@ -513,10 +668,16 @@ onMount(async () => {
            handleLocationChange();
        }
 
-       showNotificationMessage("Veriler güncellendi!", "info");
+       if (locationsList.length > 0 || jobTitlesList.length > 0 || unitsList.length > 0) {
+         showNotificationMessage("✓ Veriler güncellendi!", "success");
+       }
     } catch(e) {
-      console.error("❌ Veri yükleme hatası:", e);
-      showNotificationMessage("Veriler çekilirken hata oluştu.", "error");
+      console.error("❌ Veri yükleme hatası:", e.message);
+      showNotificationMessage("Veriler çekilirken hata oluştu: " + e.message, "error");
+      // Hata bile olsa default verileri kullan
+      if (!unitsList.length) {
+        unitsList = [...config.defaultUnits];
+      }
     }
   });
 
@@ -656,7 +817,7 @@ onMount(async () => {
 
 	<!-- MAIN CONTENT -->
 	<div class="w-full max-w-6xl mt-0 lg:mt-2 px-2 lg:px-0">
-  <div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
+		<div class="{glassCard} w-full grid grid-cols-1 lg:grid-cols-12">
 			<!-- LEFT: FORM PANEL -->
 			<div
 				class="lg:col-span-5 py-2 px-3 lg:py-4 lg:px-6 border-r border-white/5 bg-gradient-to-b from-white/5 to-transparent"
@@ -727,7 +888,7 @@ onMount(async () => {
 									const cleanName = trToEn(formattedName).toLowerCase().replace(/\s+/g, '');
 									const cleanSurname = trToEn(formattedSurname).toLowerCase().replace(/\s+/g, '');
 									const autoGenerated = `${cleanName}.${cleanSurname}`.replace(/\.{2,}/g, '.');
-									
+
 									// Eğer user tarafından girilen değer auto-generated email'den farklıysa
 									// ve boş değilse, manuel düzenleme olarak işaretle
 									if (e.target.value.trim() && e.target.value !== autoGenerated) {
@@ -757,7 +918,7 @@ onMount(async () => {
 						<label class={labelStyle}>Unvan</label>
 						<SearchableSelect
 							items={[
-								...jobTitlesList.map(j => ({
+								...jobTitlesList.map((j) => ({
 									id: j.id,
 									label: `${j.titleTR}${j.titleEN ? ' / ' + j.titleEN : ''}`
 								})),
@@ -810,12 +971,12 @@ onMount(async () => {
 					<div>
 						<label class={labelStyle}>Lokasyon</label>
 						<SearchableSelect
-						openDirection="up"
-							items={locationsList.map(l => ({
+							openDirection="up"
+							items={locationsList.map((l) => ({
 								id: l.id,
 								label: l.title
 							}))}
-							displayValue={locationsList.find(l => l.id === locationId)?.title || ''}
+							displayValue={locationsList.find((l) => l.id === locationId)?.title || ''}
 							placeholder="Seçiniz..."
 							searchPlaceholder="Lokasyon ara..."
 							on:select={(e) => {
@@ -1305,5 +1466,5 @@ onMount(async () => {
     50% { transform: scale(0.98); }
     100% { transform: scale(1); }
   }
-  
+
 </style>

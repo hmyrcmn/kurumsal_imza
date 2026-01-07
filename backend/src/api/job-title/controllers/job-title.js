@@ -14,6 +14,10 @@ module.exports = createCoreController('api::job-title.job-title', {
     ctx.set('Expires', '0');
     ctx.set('Surrogate-Control', 'no-store');
     
+    // Published ve Draft verileri dahil et
+    ctx.query.publicationState = 'live';
+    ctx.query.populate = '*';
+    
     const result = await super.find(ctx);
     
     // "belirtilmemiş" veya boş titleTR olanları filtrele

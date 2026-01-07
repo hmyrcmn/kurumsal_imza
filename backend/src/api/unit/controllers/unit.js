@@ -14,6 +14,10 @@ module.exports = createCoreController('api::unit.unit', {
     ctx.set('Expires', '0');
     ctx.set('Surrogate-Control', 'no-store');
     
+    // Published ve Draft verileri dahil et
+    ctx.query.publicationState = 'live';
+    ctx.query.populate = '*';
+    
     // Her zaman veritabanından fresh veri al
     return await super.find(ctx);
   }
