@@ -559,8 +559,25 @@ async function copySignature() {
                         <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:16px;"><span style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#164e63;">${formattedName || 'Ad'} ${formattedSurname || 'SOYAD'}</span></td></tr>
                         <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:14px;"><span style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:${color};">${displayTitle || 'Unvan'}</span></td></tr>
                         ${selectedUnitName ? `<tr><td style="padding:0 0 4px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#334155;">${selectedUnitName}</span></td></tr>` : '<tr><td height="4" style="font-size:0;line-height:0;">&nbsp;</td></tr>'}
-                        <tr><td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}<br><span style="display:inline-block;vertical-align:middle;">${addressText ? addressText.split('\n')[1] || '' : ''}</span>${addressText ? `&nbsp;<img src="${config.mapIcon}" width="10" height="10" border="0" style="display:inline-block;vertical-align:middle;width:10px;height:10px;margin-left:3px;" />` : ''}</span></td></tr>
-                        <tr><td style="padding:2px 0 1px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Tel:</strong> ${phoneText || 'Tel'}${extension ? ' / ' + extension : ''} | <strong style="color:${color};">Faks:</strong> ${faxText || '-'}</span></td></tr>
+
+						<tr>
+							<td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;">
+								<!-- 1. SATIR: Sadece ana adres -->
+								<div style="font-family:Arial,sans-serif;font-size:10px;color:#334155;line-height:12px !important;display:block !important;">
+									<strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}
+								</div>
+								
+								<!-- 2. SATIR: Şehir/Ülke ve İkon (Yan yana kalması için nowrap zorunlu) -->
+								<div style="font-family:Arial,sans-serif;font-size:10px;color:#334155;line-height:14px !important;white-space:nowrap !important;display:block !important;">
+									<span style="vertical-align:middle !important;">${addressText ? addressText.split('\n')[1] || '' : ''}</span>
+									${addressText ? `
+									<img src="${config.mapIcon}" width="10" height="10" border="0" 
+										style="display:inline !important; vertical-align:middle !important; margin-left:3px !important; width:10px !important; height:10px !important;" 
+										alt="map" />
+									` : ''}
+								</div>
+							</td>
+						</tr>                        <tr><td style="padding:2px 0 1px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Tel:</strong> ${phoneText || 'Tel'}${extension ? ' / ' + extension : ''} | <strong style="color:${color};">Faks:</strong> ${faxText || '-'}</span></td></tr>
                         <tr><td style="padding:0 0 6px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Web:</strong> <a href="${webLink}" target="_blank" style="color:${color};text-decoration:none;">${config.social.web}</a> | <strong style="color:${color};">E-Posta:</strong> <a href="mailto:${email}" style="color:${color};text-decoration:none;">${email}</a></span></td></tr>
                         <tr><td style="padding:0;margin:0;line-height:0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-spacing:0;"><tbody><tr>${['facebook', 'twitter', 'instagram', 'youtube', 'flickr'].map(soc => `<td width="18" style="width:18px;padding:0;margin:0;line-height:0;"><a href="${config.social[soc]}" target="_blank"><img src="${config.icons[soc]}" width="14" height="14" border="0" style="display:block;width:14px;height:14px;" /></a></td>`).join('')}</tr></tbody></table></td></tr>
                     </tbody>
