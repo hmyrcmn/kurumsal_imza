@@ -31,6 +31,16 @@
       "relation": "manyToOne",
       "target": "api::job-title.job-title",
       "inversedBy": "signatures"
+    },
+    "unit": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::unit.unit"
+    },
+    "location": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::location.location"
     }
   }
 }

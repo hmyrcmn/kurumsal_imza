@@ -159,7 +159,14 @@ icons: {
   function handleLocationChange() {
     const loc = locationsList.find(l => l.id == locationId);
     if (loc) {
-      addressText = loc.adress || "";
+      // 1. satır: adres, 2. satır: postalCode city country
+      const adressLine = loc.adress || "";
+      const secondLine = [loc.postalCode, loc.city, loc.country]
+        .filter(part => part && part.trim())
+        .join(' ')
+        .trim();
+      
+      addressText = secondLine ? `${adressLine}\n${secondLine}` : adressLine;
       phoneText = loc.fixedPhone || "";
       faxText = loc.fax || "";
     }
@@ -336,7 +343,7 @@ async function fetchGlobalSettings() {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('strapi_jwt');
     }
-    name = ""; surname = ""; emailPrefix = ""; selectedTitleId = ""; selectedUnitName = ""; addressText = "";
+    name = ""; surname = ""; emailPrefix = ""; selectedTitleId = ""; selectedUnitName = ""; addressText = ""; locationId = "";
     showNotificationMessage("Çıkış yapıldı.", "info");
   }
 
@@ -364,10 +371,25 @@ async function fetchGlobalSettings() {
       }
 
       if (u.unit) {
-          if (!unitsList.includes(u.unit)) {
-              unitsList = [...unitsList, u.unit];
+          const matchedUnit = findMatchingUnit(u.unit, unitsList);
+          if (matchedUnit) {
+              selectedUnitName = matchedUnit;
+          } else {
+              let uName = typeof u.unit === 'object' ? (u.unit.name || u.unit.title || '') : u.unit;
+              if (uName && !unitsList.includes(uName)) {
+                  unitsList = [...unitsList, uName];
+              }
+              selectedUnitName = uName;
           }
-          selectedUnitName = u.unit;
+      }
+
+      if (u.location) {
+          const locTitle = typeof u.location === 'object' ? u.location.title : u.location;
+          const foundLoc = locationsList.find(l => l.title === locTitle);
+          if (foundLoc) { 
+              locationId = foundLoc.id;
+              handleLocationChange(); 
+          }
       }
 
       if (u.phone) phoneText = u.phone;
@@ -406,7 +428,7 @@ async function copySignature() {
                         <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:16px;"><span style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#164e63;">${formattedName || 'Ad'} ${formattedSurname || 'SOYAD'}</span></td></tr>
                         <tr><td style="padding:0;margin:0;mso-line-height-rule:exactly;line-height:14px;"><span style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:${color};">${displayTitle || 'Unvan'}</span></td></tr>
                         ${selectedUnitName ? `<tr><td style="padding:0 0 4px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;color:#334155;">${selectedUnitName}</span></td></tr>` : '<tr><td height="4" style="font-size:0;line-height:0;">&nbsp;</td></tr>'}
-                        <tr><td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;line-height:11px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}<br><span style="display:inline-block;vertical-align:middle;">${addressText ? addressText.split('\n')[1] || '' : ''}</span>${mapsUrlGenerated ? `&nbsp;<a href="${mapsUrlGenerated}" target="_blank" style="text-decoration:none;display:inline-block;vertical-align:middle;"><img src="${config.mapIcon}" width="10" height="10" border="0" style="display:inline-block;vertical-align:middle;width:10px;height:10px;margin-bottom:2px;" /></a>` : ''}</span></td></tr>
+                        <tr><td style="padding:4px 0 2px 0;margin:0;border-top:1px solid #e2e8f0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Adres:</strong> ${addressText ? addressText.split('\n')[0] : 'Adres'}<br><span style="display:inline-block;vertical-align:middle;">${addressText ? addressText.split('\n')[1] || '' : ''}</span>${addressText ? `&nbsp;<img src="${config.mapIcon}" width="10" height="10" border="0" style="display:inline-block;vertical-align:middle;width:10px;height:10px;margin-left:3px;" />` : ''}</span></td></tr>
                         <tr><td style="padding:2px 0 1px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Tel:</strong> ${phoneText || 'Tel'}${extension ? ' / ' + extension : ''} | <strong style="color:${color};">Faks:</strong> ${faxText || '-'}</span></td></tr>
                         <tr><td style="padding:0 0 6px 0;margin:0;mso-line-height-rule:exactly;line-height:12px;"><span style="font-family:Arial,sans-serif;font-size:10px;color:#334155;"><strong style="color:${color};">Web:</strong> <a href="${webLink}" target="_blank" style="color:${color};text-decoration:none;">${config.social.web}</a> | <strong style="color:${color};">E-Posta:</strong> <a href="mailto:${email}" style="color:${color};text-decoration:none;">${email}</a></span></td></tr>
                         <tr><td style="padding:0;margin:0;line-height:0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-spacing:0;"><tbody><tr>${['facebook', 'twitter', 'instagram', 'youtube', 'flickr'].map(soc => `<td width="18" style="width:18px;padding:0;margin:0;line-height:0;"><a href="${config.social[soc]}" target="_blank"><img src="${config.icons[soc]}" width="14" height="14" border="0" style="display:block;width:14px;height:14px;" /></a></td>`).join('')}</tr></tbody></table></td></tr>
@@ -769,11 +791,11 @@ onMount(async () => {
 							transition:slide
 							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2"
 						>
-							<label class={labelStyle}>Birim <span class="text-cyan-400/50">(İsteğe Bağlı)</span></label>
+							<label class={labelStyle}>Birim</label>
 							<SearchableSelect
 								items={unitsList}
 								displayValue={selectedUnitName}
-								placeholder="Birim seçiniz..."
+								placeholder="Seçiniz..."
 								searchPlaceholder="Birim ara..."
 								containerClass="w-full"
 								openDirection="up"
@@ -794,7 +816,7 @@ onMount(async () => {
 								label: l.title
 							}))}
 							displayValue={locationsList.find(l => l.id === locationId)?.title || ''}
-							placeholder="Lokasyon seçiniz..."
+							placeholder="Seçiniz..."
 							searchPlaceholder="Lokasyon ara..."
 							on:select={(e) => {
 								locationId = e.detail.value;
@@ -940,7 +962,7 @@ onMount(async () => {
 													<!-- ADRES ALANI -->
 													<tr>
 														<td
-															style="padding:4px 0 2px 0; margin:0; border-top:1px solid #e2e8f0; mso-line-height-rule:exactly; line-height:11px;"
+															style="padding:4px 0 2px 0; margin:0; border-top:1px solid #e2e8f0; mso-line-height-rule:exactly; line-height:12px;"
 														>
 															<span
 																style="font-family:Arial,sans-serif; font-size:10px; color:#334155;"
@@ -950,12 +972,12 @@ onMount(async () => {
 																<span style="display:inline-block; vertical-align:middle;"
 																	>{addressText ? addressText.split('\n')[1] || '' : ''}</span
 																>
-																{#if locationId}
+																{#if addressText}
 																	&nbsp;<img
 																		src={config.mapIcon}
 																		width="10"
 																		height="10"
-																		style="display:inline-block; vertical-align:middle; margin-bottom:2px;"
+																		style="display:inline-block; vertical-align:middle; margin-left:3px;"
 																		alt="M"
 																	/>
 																{/if}

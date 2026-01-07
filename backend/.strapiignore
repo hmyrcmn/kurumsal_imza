@@ -1,0 +1,12 @@
+# Strapi ignores node_modules and .tmp by default
+# You can add other paths to ignore in this file
+
+# Development logs and temp files
+*.log
+.tmp/
+node_modules/
+.git/
+.vscode/
+.env.local
+.DS_Store
+.strapi-updater.json

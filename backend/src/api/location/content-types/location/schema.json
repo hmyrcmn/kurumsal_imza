@@ -17,6 +17,15 @@
     "adress": {
       "type": "text"
     },
+    "postalCode": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
     "fixedPhone": {
       "type": "string"
     },

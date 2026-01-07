@@ -14,6 +14,18 @@ module.exports = createCoreController('api::job-title.job-title', {
     ctx.set('Expires', '0');
     ctx.set('Surrogate-Control', 'no-store');
     
-    return await super.find(ctx);
+    const result = await super.find(ctx);
+    
+    // "belirtilmemiş" veya boş titleTR olanları filtrele
+    if (result.data && Array.isArray(result.data)) {
+      result.data = result.data.filter(item => {
+        const title = item.attributes?.titleTR || item.titleTR || '';
+        return title.trim() !== '' && 
+               title.toLowerCase() !== 'belirtilmemiş' && 
+               title.toLowerCase() !== 'unspecified';
+      });
+    }
+    
+    return result;
   }
 });
