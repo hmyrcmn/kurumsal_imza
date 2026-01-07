@@ -22,15 +22,13 @@
           youtube: "https://www.youtube.com/user/yeeorgtr",
           flickr: "https://www.flickr.com/photos/yeeorgtr/albums/"
       },
-icons: {
-  youtube: "https://iili.io/fEHGyep.png",
-  facebook: "https://iili.io/fEHGp7R.png",
-  instagram: "https://iili.io/fEHM9mN.png",
-  flickr: "https://iili.io/fEHMJII.png",
-  twitter: "https://iili.io/fEHMFBn.png"
-}
-
-,
+		icons: {
+		youtube: "https://iili.io/fEHGyep.png",
+		facebook: "https://iili.io/fEHGp7R.png",
+		instagram: "https://iili.io/fEHM9mN.png",
+		flickr: "https://iili.io/fEHMJII.png",
+		twitter: "https://iili.io/fEHMFBn.png"
+		},
 
       triggerKeywords: [
         "Danışman", "Büro Personeli", "Uzman", "Koordinatör", 
@@ -251,7 +249,7 @@ async function fetchGlobalSettings() {
                 ...config,
                 emailDomain: data.emailDomain || config.emailDomain,
                 mapIcon: data.mapIconUrl || config.mapIcon,
-                mainLogo: data.mainLogoUrl || config.mainLogo,
+                mainLogo: data.mainLogoUrl ,
                 social: {
                     web: data.webUrl || config.social.web,
                     facebook: data.facebookUrl || config.social.facebook,
@@ -260,6 +258,13 @@ async function fetchGlobalSettings() {
                     youtube: data.youtubeUrl || config.social.youtube,
                     flickr: data.flickrUrl || config.social.flickr
                 },
+				  icons: {
+            youtube: data.iconYoutubeUrl || config.icons.youtube,
+            facebook: data.iconFacebookUrl || config.icons.facebook,
+            instagram: data.iconInstagramUrl || config.icons.instagram,
+            flickr: data.iconFlickrUrl || config.icons.flickr,
+            twitter: data.iconTwitterUrl || config.icons.twitter
+        },
                 triggerKeywords: data.triggerKeywords ? data.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
                 defaultUnits: data.defaultUnits || config.defaultUnits
             };
