@@ -603,104 +603,142 @@ async function copySignature() {
     }
 }
 onMount(async () => {
-    // localStorage'dan token'ı al
-    if (typeof localStorage !== 'undefined') {
-      const savedToken = localStorage.getItem('strapi_jwt');
-      if (savedToken) {
-        auth.token = savedToken;
-        isLoggedIn = true;
-      }
+  // localStorage'dan token'ı al
+  if (typeof localStorage !== 'undefined') {
+    const savedToken = localStorage.getItem('strapi_jwt');
+    if (savedToken) {
+      auth.token = savedToken;
+      isLoggedIn = true;
     }
+  }
 
+  try {
+    // 1. AYARLARI ÇEK
+    await fetchGlobalSettings();
+
+    // 2. TÜM VERİLERİ ÇEK - HER BİRİ İÇİN PAGINATION VE ALFABETİK SIRALAMA
+    const timestamp = Date.now();
+    let allLocations = [];
+    let allJobTitles = [];
+    let allUnits = [];
+
+    // --- LOCATIONS İÇİN PAGINATION ---
     try {
-       // 1. AYARLARI ÇEK
-       await fetchGlobalSettings();
-
-       // 2. TÜM VERİLERİ PARALELDE ÇEK (Hız için)
-       // CACHE SORUNU FİXİ: URL'ye timestamp ekle (cache bypass)
-       const timestamp = Date.now();
-       // Try-catch ile her API çağrısını güvenli hale getir
-       let locRes, jobRes, unitPage1;
-       
-       try {
-          const responses = await Promise.all([
-             fetch(`${API_URL}/api/locations?pagination[pageSize]=1000&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e })),
-             fetch(`${API_URL}/api/job-titles?pagination[pageSize]=1000&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e })),
-             fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=1&t=${timestamp}`).then(r => r.json()).catch(e => ({ data: [], error: e, meta: { pagination: { pageCount: 1 } } }))
-          ]);
-          
-          locRes = responses[0];
-          jobRes = responses[1];
-          unitPage1 = responses[2];
-       } catch (fetchError) {
-          console.error("API çağrı hatası:", fetchError);
-          locRes = { data: [] };
-          jobRes = { data: [] };
-          unitPage1 = { data: [], meta: { pagination: { pageCount: 1 } } };
-       }
-
-       // Units toplam kaç sayfa var kontrol et
-       const totalPages = unitPage1.meta?.pagination?.pageCount || 1;
-       let allUnits = unitPage1.data || [];
-
-       // Eğer 1'den fazla sayfa varsa, diğer sayfaları da çek
-       if (totalPages > 1) {
-         try {
-           const additionalPages = await Promise.all(
-             Array.from({ length: totalPages - 1 }, (_, i) =>
-               fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=${i + 2}&t=${timestamp}`)
-                 .then(r => r.json())
-                 .catch(e => ({ data: [], error: e }))
-             )
-           );
-           additionalPages.forEach(res => {
-             allUnits = [...allUnits, ...(res.data || [])];
-           });
-         } catch (pageError) {
-           console.warn("Ek sayfalarda hata:", pageError);
-         }
-       }
-
-       console.log("📍 Locations:", locRes.data?.length || 0, "items");
-       console.log("📋 Job Titles:", jobRes.data?.length || 0, "items");
-       console.log("🏢 Units:", allUnits.length, "items");
-
-       locationsList = normalize(locRes.data) || [];
-       jobTitlesList = normalize(jobRes.data) || [];
-
-       // 3. BİRİMLERİ LİSTEYE AKTAR
-       const dynamicUnits = normalize(allUnits) || [];
-       if (dynamicUnits.length > 0) {
-           // Eğer Strapi'den birimler gelirse, onları unitsList'e ata
-           unitsList = dynamicUnits.map(u => u.name || u.title || u.birimAdi).filter(n => n && n.trim());
-           console.log("✅ Veriler başarıyla yüklendi:", {
-             units: unitsList.length,
-             jobTitles: jobTitlesList.length,
-             locations: locationsList.length
-           });
-       } else {
-           // Eğer API boş dönerse varsayılanları kullan
-           unitsList = [...config.defaultUnits];
-           console.log("⚠️ API boş döndü, varsayılan birimler kullanılıyor");
-       }
-
-       if(locationsList.length > 0) {
-           locationId = locationsList[0].id;
-           handleLocationChange();
-       }
-
-       if (locationsList.length > 0 || jobTitlesList.length > 0 || unitsList.length > 0) {
-         showNotificationMessage("✓ Veriler güncellendi!", "success");
-       }
-    } catch(e) {
-      console.error("❌ Veri yükleme hatası:", e.message);
-      showNotificationMessage("Veriler çekilirken hata oluştu: " + e.message, "error");
-      // Hata bile olsa default verileri kullan
-      if (!unitsList.length) {
-        unitsList = [...config.defaultUnits];
+      const firstLocPage = await fetch(`${API_URL}/api/locations?pagination[pageSize]=1000&pagination[page]=1&t=${timestamp}`).then(r => r.json());
+      const totalPages = firstLocPage.meta?.pagination?.pageCount || 1;
+      allLocations = firstLocPage.data || [];
+      
+      if (totalPages > 1) {
+        const locPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, i) =>
+            fetch(`${API_URL}/api/locations?pagination[pageSize]=1000&pagination[page]=${i + 2}&t=${timestamp}`)
+              .then(r => r.json())
+              .catch(e => ({ data: [] }))
+          )
+        );
+        locPages.forEach(res => {
+          allLocations = [...allLocations, ...(res.data || [])];
+        });
       }
+      console.log("✅ Locations: Toplam", allLocations.length, "kayıt");
+    } catch (locError) {
+      console.error("Locations hatası:", locError);
     }
-  });
+
+    // --- JOBTITLES İÇİN PAGINATION ---
+    try {
+      const firstJobPage = await fetch(`${API_URL}/api/job-titles?pagination[pageSize]=1000&pagination[page]=1&t=${timestamp}`).then(r => r.json());
+      const totalPages = firstJobPage.meta?.pagination?.pageCount || 1;
+      allJobTitles = firstJobPage.data || [];
+      
+      if (totalPages > 1) {
+        const jobPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, i) =>
+            fetch(`${API_URL}/api/job-titles?pagination[pageSize]=1000&pagination[page]=${i + 2}&t=${timestamp}`)
+              .then(r => r.json())
+              .catch(e => ({ data: [] }))
+          )
+        );
+        jobPages.forEach(res => {
+          allJobTitles = [...allJobTitles, ...(res.data || [])];
+        });
+      }
+      console.log("✅ Job Titles: Toplam", allJobTitles.length, "kayıt");
+    } catch (jobError) {
+      console.error("Job Titles hatası:", jobError);
+    }
+
+    // --- UNITS İÇİN PAGINATION ---
+    try {
+      const firstUnitPage = await fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=1&t=${timestamp}`).then(r => r.json());
+      const totalPages = firstUnitPage.meta?.pagination?.pageCount || 1;
+      allUnits = firstUnitPage.data || [];
+      
+      if (totalPages > 1) {
+        const unitPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, i) =>
+            fetch(`${API_URL}/api/units?pagination[pageSize]=1000&pagination[page]=${i + 2}&t=${timestamp}`)
+              .then(r => r.json())
+              .catch(e => ({ data: [] }))
+          )
+        );
+        unitPages.forEach(res => {
+          allUnits = [...allUnits, ...(res.data || [])];
+        });
+      }
+      console.log("✅ Units: Toplam", allUnits.length, "kayıt");
+    } catch (unitError) {
+      console.error("Units hatası:", unitError);
+    }
+
+    // --- 3. VERİLERİ NORMALİZASYON VE ALFABETİK SIRALAMA ---
+    
+    // LOCATIONS: title'a göre alfabetik sırala (Türkçe karakter desteği)
+    locationsList = normalize(allLocations)
+      .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'tr')) || [];
+    
+    // JOBTITLES: titleTR'ye göre alfabetik sırala
+    jobTitlesList = normalize(allJobTitles)
+      .sort((a, b) => (a.titleTR || '').localeCompare(b.titleTR || '', 'tr')) || [];
+    
+    // UNITS: Birim adına göre alfabetik sırala
+    const dynamicUnits = normalize(allUnits) || [];
+    if (dynamicUnits.length > 0) {
+      unitsList = dynamicUnits
+        .map(u => u.name || u.title || u.birimAdi)
+        .filter(n => n && n.trim())
+        .sort((a, b) => a.localeCompare(b, 'tr')) || [];
+    } else {
+      // Varsayılan birimler de alfabetik sıralı olsun
+      unitsList = [...config.defaultUnits].sort((a, b) => a.localeCompare(b, 'tr'));
+    }
+
+    console.log("✅ Tüm veriler başarıyla yüklendi ve sıralandı:", {
+      locations: locationsList.length,
+      jobTitles: jobTitlesList.length,
+      units: unitsList.length
+    });
+
+    // İlk location'ı seç
+    if (locationsList.length > 0) {
+      locationId = locationsList[0].id;
+      handleLocationChange();
+    }
+
+    // Bildirim göster
+    if (locationsList.length > 0 || jobTitlesList.length > 0 || unitsList.length > 0) {
+      showNotificationMessage("✓ Tüm veriler güncellendi ve alfabetik sıralandı!", "success");
+    }
+  } catch (e) {
+    console.error("❌ Veri yükleme hatası:", e.message);
+    showNotificationMessage("Veriler çekilirken hata oluştu: " + e.message, "error");
+    
+    // Hata durumunda varsayılanları kullan (alfabetik sıralı)
+    if (!unitsList.length) {
+      unitsList = [...config.defaultUnits].sort((a, b) => a.localeCompare(b, 'tr'));
+    }
+  }
+});
 
   const glassCard = "bg-white/5 backdrop-blur-[40px] border border-white/10 rounded-xl lg:rounded-2xl shadow-xl overflow-visible";
   const inputStyle = "w-full bg-black/10 border border-white/5 rounded-lg px-3 py-2.5 text-white placeholder-white/20 focus:outline-none focus:bg-black/20 focus:border-cyan-500/30 transition-all duration-300 text-xs lg:text-sm";
