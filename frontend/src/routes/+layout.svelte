@@ -2,6 +2,8 @@
 	import './layout.css';
 	import favicon from '$lib/assets/yee.png';
 
+	
+
 	let { children } = $props();
 </script>
 
@@ -10,3 +12,8 @@
 </svelte:head>
 
 {@render children()}
+
+
+
+
+
