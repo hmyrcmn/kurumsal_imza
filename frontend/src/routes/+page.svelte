@@ -152,22 +152,32 @@ let config = {
     (!showUnitSelect || selectedUnitName.trim()) // Birim zorunlu sadece gösteriliyorsa
   );
 
-  function handleLocationChange() {
+function handleLocationChange() {
     const loc = locationsList.find(l => l.id == locationId);
     if (loc) {
-      // 1. satır: adres, 2. satır: postalCode city country
+      // 1. SATIR: Sadece adres bilgisi
       const adressLine = loc.adress || "";
-      const secondLine = [loc.postalCode, loc.city, loc.country]
-        .filter(part => part && part.trim())
-        .join(' ')
+
+      // 2. SATIR: Posta Kodu + Şehir + Ülke
+      // Not: Strapi'den 'postal_code' veya 'postalCode' olarak gelebilir, ikisini de kontrol ediyoruz.
+      const pCode = (loc.postal_code || loc.postalCode || "").trim();
+      const formattedCity = formatNameStandard(loc.city || "");
+      const formattedCountry = formatNameStandard(loc.country || "");
+
+      // Parçaları aralarında sadece boşluk olacak şekilde birleştir
+      const secondLine = [pCode, formattedCity, formattedCountry]
+        .filter(part => part && part.toString().trim() !== "") // Boş olanları filtrele
+        .join(' ') // Sadece boşluk kullan (slash yok)
         .trim();
       
+      // addressText değişkenini 1. ve 2. satır arasına \n koyarak birleştir
       addressText = secondLine ? `${adressLine}\n${secondLine}` : adressLine;
+
+      // Diğer sabit bilgiler
       phoneText = loc.fixedPhone || "";
       faxText = loc.fax || "";
     }
   }
-
   $: mapsUrl = addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}` : '#';
 
   // --- 4. API & DATA İŞLEMLERİ ---
