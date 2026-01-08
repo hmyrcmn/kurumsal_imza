@@ -9,41 +9,29 @@
   // --- 1. AYARLAR & API (ARTIK DİNAMİK) ---
   const API_URL = "http://localhost:1337"; 
 
-  // Varsayılan Ayarlar (API yanıt verene kadar sistemin çalışması için)
-  let config = {
-      emailDomain: "yee.org.tr",
-      mapIcon: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
-      mainLogo: "https://iili.io/fE63Y8u.png",
-      social: {
-          web: "www.yee.org.tr",
-          facebook: "https://www.facebook.com/yeeorgtr",
-          twitter: "https://twitter.com/yeeorgtr",
-          instagram: "https://www.instagram.com/yeeorgtr",
-          youtube: "https://www.youtube.com/user/yeeorgtr",
-          flickr: "https://www.flickr.com/photos/yeeorgtr/albums/"
-      },
-		icons: {
-		youtube: "https://iili.io/fEHGyep.png",
-		facebook: "https://iili.io/fEHGp7R.png",
-		instagram: "https://iili.io/fEHM9mN.png",
-		flickr: "https://iili.io/fEHMJII.png",
-		twitter: "https://iili.io/fEHMFBn.png"
-		},
-
-      triggerKeywords: [
-        "Danışman", "Büro Personeli", "Uzman", "Koordinatör", 
-        "Okutman", "YETKM", "Asistan"
-      ],
-      defaultUnits: [
-        "Destek Hizmetleri ve Bilişim Dairesi Başkanlığı",
-        "Eğitim Dairesi Başkanlığı",
-        "İnsan Kaynakları Dairesi Başkanlığı",
-        "Kültürel Tanıtım ve Projeler Dairesi Başkanlığı",
-        "Strateji Geliştirme Dairesi Başkanlığı",
-        "Özel Kalem Müdürlüğü"
-      ]
-  };
-
+// YENİ HALİ:
+let config = {
+    emailDomain: "",  // ✅ Boş bırak, Strapi'den gelecek
+    mapIcon: "",
+    mainLogo: "",
+    social: {
+        web: "",
+        facebook: "",
+        twitter: "",
+        instagram: "",
+        youtube: "",
+        flickr: ""
+    },
+    icons: {
+        youtube: "",
+        facebook: "",
+        instagram: "",
+        flickr: "",
+        twitter: ""
+    },
+    triggerKeywords: [],
+    defaultUnits: []
+};
   // --- 2. STATE ---
   let name = "";
   let surname = "";
@@ -231,7 +219,7 @@
   // *** DÜZELTİLDİ: STRAPI'DEN AYARLARI ÇEKEN FONKSİYON ***
 async function fetchGlobalSettings() {
     try {
-        const res = await fetch(`${API_URL}/api/signature-settings`);
+        const res = await fetch(`${API_URL}/api/signature-setting`);
         
         // Eğer 404 alıyorsak sessizce devam et, varsayılanları bozma
         if (!res.ok) {
@@ -249,7 +237,8 @@ async function fetchGlobalSettings() {
                 ...config,
                 emailDomain: data.emailDomain || config.emailDomain,
                 mapIcon: data.mapIconUrl || config.mapIcon,
-                mainLogo: data.mainLogoUrl ,
+                
+				mainLogo: data.mainLogoUrl || config.mainLogo,
                 social: {
                     web: data.webUrl || config.social.web,
                     facebook: data.facebookUrl || config.social.facebook,
