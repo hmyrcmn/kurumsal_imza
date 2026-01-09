@@ -41,6 +41,7 @@ let config = {
   let jobTitlesList = []; 
   let unitsList = [...config.defaultUnits]; 
   let locationsList = [];
+  let triggerKeywords = [...config.triggerKeywords]; // ✅ Ayrı variable
 
   let selectedTitleId = "";
   let customTitleInput = "";
@@ -55,6 +56,7 @@ let config = {
   let isLoggedIn = false;
   let isLoading = false;
   let copied = false;
+  let formIsComplete = false; // ✅ Form validation variable
   let auth = { email: "", password: "", token: "" };
   
   let showNotification = false;
@@ -72,6 +74,17 @@ let config = {
 	$: showUnitSelect = (selectedTitleId === 'other') || 
 					(selectedTitleObj && 
 						!['Başkan', 'Başkan Yardımcısı'].includes(selectedTitleObj.titleTR));
+
+	// Birim zorunluluğu: Sadece triggerKeywords'teki unvanlar için
+	$: isUnitRequired = (selectedTitleId === 'other') || 
+					(selectedTitleObj && triggerKeywords && triggerKeywords.length > 0 &&
+						triggerKeywords.some(k => {
+							const match = selectedTitleObj?.titleTR?.includes(k.trim());
+							if (selectedTitleObj && match) {
+								// console.log(`✅ "${selectedTitleObj.titleTR}" triggerKeywords'te bulundu: "${k}" - Birim ZORUNLU`);
+							}
+							return match;
+						}));
 
 	$: if (!showUnitSelect && selectedTitleId !== 'other') { 
 		selectedUnitName = "";
@@ -146,11 +159,17 @@ let config = {
   $: email = `${emailPrefix}@${config.emailDomain}`;
 
   // Form validasyonu
-  // Not: Birim zorunlu sadece başkan değilse. Başkan için birim görünmez ve zorunlu değil.
-  $: formIsComplete = Boolean(
-    name.trim() && surname.trim() && emailPrefix.trim() && displayTitle.trim() && phoneText.trim() && locationId &&
-    (!showUnitSelect || selectedUnitName.trim()) // Birim zorunlu sadece gösteriliyorsa
-  );
+  // Not: Birim zorunlu sadece triggerKeywords'teki unvanlar için
+  $: {
+    formIsComplete = Boolean(
+      name.trim() && surname.trim() && emailPrefix.trim() && displayTitle.trim() && phoneText.trim() && locationId &&
+      (!isUnitRequired || selectedUnitName.trim()) // Birim zorunlu sadece triggerKeywords'teki unvanlar için
+    );
+    // Debug log
+    // if (selectedTitleObj) {
+    //   console.log("DEBUG - isUnitRequired:", isUnitRequired, "selectedUnit:", selectedUnitName, "formComplete:", formIsComplete);
+    // }
+  }
 
 function handleLocationChange() {
     const loc = locationsList.find(l => l.id == locationId);
@@ -243,6 +262,28 @@ async function fetchGlobalSettings() {
         const data = json.data?.attributes || json.data;
 
         if (data) {
+            // triggerKeywords işleme: JSON object veya virgülle ayrılmış string olabilir
+            let processedTriggerKeywords = config.triggerKeywords;
+            if (data.triggerKeywords) {
+                try {
+                    // console.log("📥 Strapi'den gelen triggerKeywords (RAW):", data.triggerKeywords);
+                    // Önce JSON olarak parse etmeyi dene
+                    if (typeof data.triggerKeywords === 'string' && data.triggerKeywords.startsWith('[')) {
+                        processedTriggerKeywords = JSON.parse(data.triggerKeywords);
+                        // console.log("✅ JSON parse edildi:", processedTriggerKeywords);
+                    } else if (typeof data.triggerKeywords === 'string') {
+                        // Virgülle ayrılmış string ise split et
+                        processedTriggerKeywords = data.triggerKeywords.split(',').map(k => k.trim()).filter(k => k);
+                    } else if (Array.isArray(data.triggerKeywords)) {
+                        // Zaten array ise direkt kullan
+                        processedTriggerKeywords = data.triggerKeywords;
+                    }
+                } catch (e) {
+                    console.warn("triggerKeywords işleme hatası:", e);
+                    processedTriggerKeywords = config.triggerKeywords;
+                }
+            }
+
             config = {
                 ...config,
                 emailDomain: data.emailDomain || config.emailDomain,
@@ -264,9 +305,13 @@ async function fetchGlobalSettings() {
             flickr: data.iconFlickrUrl || config.icons.flickr,
             twitter: data.iconTwitterUrl || config.icons.twitter
         },
-                triggerKeywords: data.triggerKeywords ? data.triggerKeywords.split(',').map(k => k.trim()) : config.triggerKeywords,
+                triggerKeywords: processedTriggerKeywords,
                 defaultUnits: data.defaultUnits || config.defaultUnits
             };
+            
+            // ✅ triggerKeywords variable'ını da güncelleyelim
+            triggerKeywords = processedTriggerKeywords;
+            console.log("✅ triggerKeywords Strapi'den yüklendi:", triggerKeywords);
             
             if (config.defaultUnits?.length > 0) {
                  unitsList = [...config.defaultUnits];
@@ -615,6 +660,7 @@ onMount(async () => {
   try {
     // 1. AYARLARI ÇEK
     await fetchGlobalSettings();
+    // console.log("✅ Config yüklendi - triggerKeywords:", config.triggerKeywords, "type:", typeof config.triggerKeywords);
 
     // 2. TÜM VERİLERİ ÇEK - HER BİRİ İÇİN PAGINATION VE ALFABETİK SIRALAMA
     const timestamp = Date.now();
@@ -640,7 +686,7 @@ onMount(async () => {
           allLocations = [...allLocations, ...(res.data || [])];
         });
       }
-      console.log("✅ Locations: Toplam", allLocations.length, "kayıt");
+    //   console.log("✅ Locations: Toplam", allLocations.length, "kayıt");
     } catch (locError) {
       console.error("Locations hatası:", locError);
     }
@@ -663,7 +709,7 @@ onMount(async () => {
           allJobTitles = [...allJobTitles, ...(res.data || [])];
         });
       }
-      console.log("✅ Job Titles: Toplam", allJobTitles.length, "kayıt");
+    //   console.log("✅ Job Titles: Toplam", allJobTitles.length, "kayıt");
     } catch (jobError) {
       console.error("Job Titles hatası:", jobError);
     }
@@ -686,7 +732,7 @@ onMount(async () => {
           allUnits = [...allUnits, ...(res.data || [])];
         });
       }
-      console.log("✅ Units: Toplam", allUnits.length, "kayıt");
+    //   console.log("✅ Units: Toplam", allUnits.length, "kayıt");
     } catch (unitError) {
       console.error("Units hatası:", unitError);
     }
@@ -1005,28 +1051,31 @@ onMount(async () => {
 						</div>
 					{/if}
 
-					<!-- Unit Selection -->
-					{#if showUnitSelect}
-						<div
-							transition:slide
-							class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border border-cyan-500/10 p-2"
-						>
-							<label class={labelStyle}>Birim</label>
-							<SearchableSelect
-								items={unitsList}
-								displayValue={selectedUnitName}
-								placeholder="Seçiniz..."
-								searchPlaceholder="Birim ara..."
-								containerClass="w-full"
-								openDirection="up"
-								on:select={(e) => {
-									selectedUnitName = e.detail.label;
-								}}
-							/>
-						</div>
-					{/if}
-
-					<!-- Location -->
+				<!-- Unit Selection -->
+				{#if showUnitSelect}
+					<div
+						transition:slide
+						class="rounded-lg bg-gradient-to-r from-cyan-900/5 to-blue-900/5 border {isUnitRequired ? 'border-amber-500/30' : 'border-cyan-500/10'} p-2"
+					>
+						<label class={labelStyle}>
+							Birim {isUnitRequired ? '*' : '(opsiyonel)'}
+						</label>
+						<SearchableSelect
+							items={unitsList}
+							displayValue={selectedUnitName}
+							placeholder="Seçiniz..."
+							searchPlaceholder="Birim ara..."
+							containerClass="w-full"
+							openDirection="up"
+							on:select={(e) => {
+								selectedUnitName = e.detail.label;
+							}}
+						/>
+						{#if isUnitRequired && !selectedUnitName.trim()}
+							<p class="text-xs text-amber-400 mt-1.5 font-medium">⚠ Bu unvan için birim seçimi zorunludur</p>
+						{/if}
+					</div>
+				{/if}					<!-- Location -->
 					<div>
 						<label class={labelStyle}>Lokasyon</label>
 						<SearchableSelect
