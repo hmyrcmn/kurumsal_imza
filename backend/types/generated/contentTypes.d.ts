@@ -430,68 +430,6 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface ApiActivityLogActivityLog extends Struct.CollectionTypeSchema {
-  collectionName: 'activity_logs';
-  info: {
-    description: 'Kullan\u0131c\u0131 i\u015Flemlerinin kaydedildi\u011Fi log tablosu';
-    displayName: 'Activity Log';
-    pluralName: 'activity-logs';
-    singularName: 'activity-log';
-  };
-  options: {
-    draftandpublish: false;
-    draftAndPublish: false;
-    increments: true;
-    timestamps: true;
-  };
-  attributes: {
-    action: Schema.Attribute.String &
-      Schema.Attribute.Required &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 100;
-        minLength: 1;
-      }> &
-      Schema.Attribute.DefaultTo<'UNKNOWN'>;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    description: Schema.Attribute.Text & Schema.Attribute.Required;
-    entityId: Schema.Attribute.Integer;
-    entityName: Schema.Attribute.String &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 500;
-      }>;
-    entityType: Schema.Attribute.String &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 100;
-      }>;
-    ipAddress: Schema.Attribute.String &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 45;
-      }>;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::activity-log.activity-log'
-    > &
-      Schema.Attribute.Private;
-    publishedAt: Schema.Attribute.DateTime;
-    statusCode: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<200>;
-    timestamp: Schema.Attribute.DateTime &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'now'>;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    userEmail: Schema.Attribute.Email;
-    userId: Schema.Attribute.Integer;
-    userName: Schema.Attribute.String &
-      Schema.Attribute.SetMinMaxLength<{
-        maxLength: 255;
-      }>;
-  };
-}
-
 export interface ApiJobTitleJobTitle extends Struct.CollectionTypeSchema {
   collectionName: 'job_titles';
   info: {
@@ -1187,7 +1125,6 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
-      'api::activity-log.activity-log': ApiActivityLogActivityLog;
       'api::job-title.job-title': ApiJobTitleJobTitle;
       'api::location.location': ApiLocationLocation;
       'api::signature-setting.signature-setting': ApiSignatureSettingSignatureSetting;
