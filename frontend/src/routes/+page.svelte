@@ -798,7 +798,7 @@ onMount(async () => {
 	<!-- BACKGROUND EFFECTS -->
 	<div class="fixed inset-0 pointer-events-none">
 		<div
-			class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent"
+			class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r  from-transparent via-cyan-500/20 to-transparent"
 		></div>
 		<div
 			class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent"
@@ -1121,7 +1121,7 @@ onMount(async () => {
 
 			<!-- RIGHT: PREVIEW PANEL -->
 			<div
-				class="lg:col-span-7 bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6"
+				class="lg:col-span-7 rounded-br-xl rounded-tr-xl  bg-gradient-to-br from-slate-50 to-white flex flex-col items-center justify-center p-3 lg:p-6"
 			>
 				<div class="w-full max-w-2xl">
 					<div class="mb-4 flex items-center justify-between">
