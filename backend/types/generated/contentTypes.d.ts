@@ -430,6 +430,61 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiActivityLogActivityLog extends Struct.CollectionTypeSchema {
+  collectionName: 'activity_logs';
+  info: {
+    displayName: 'Activity Log';
+    pluralName: 'activity-logs';
+    singularName: 'activity-log';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    action: Schema.Attribute.Enumeration<
+      [
+        'SIGNATURE_CREATED',
+        'SIGNATURE_UPDATED',
+        'SIGNATURE_DELETED',
+        'SIGNATURE_VIEWED',
+        'LOGIN',
+        'LOGOUT',
+      ]
+    > &
+      Schema.Attribute.DefaultTo<'SIGNATURE_CREATED'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    details: Schema.Attribute.JSON;
+    email: Schema.Attribute.String & Schema.Attribute.Required;
+    emailDomain: Schema.Attribute.String;
+    emailPrefix: Schema.Attribute.String;
+    extension: Schema.Attribute.String;
+    ipAddress: Schema.Attribute.String;
+    jobTitle: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::activity-log.activity-log'
+    > &
+      Schema.Attribute.Private;
+    location: Schema.Attribute.String;
+    mobilePhone: Schema.Attribute.String;
+    name: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    signatureId: Schema.Attribute.Integer;
+    source: Schema.Attribute.Enumeration<['BACKEND', 'FRONTEND']> &
+      Schema.Attribute.DefaultTo<'FRONTEND'>;
+    surname: Schema.Attribute.String;
+    timestamp: Schema.Attribute.DateTime & Schema.Attribute.DefaultTo<'now'>;
+    unit: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    userAgent: Schema.Attribute.Text;
+  };
+}
+
 export interface ApiJobTitleJobTitle extends Struct.CollectionTypeSchema {
   collectionName: 'job_titles';
   info: {
@@ -1125,6 +1180,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::activity-log.activity-log': ApiActivityLogActivityLog;
       'api::job-title.job-title': ApiJobTitleJobTitle;
       'api::location.location': ApiLocationLocation;
       'api::signature-setting.signature-setting': ApiSignatureSettingSignatureSetting;

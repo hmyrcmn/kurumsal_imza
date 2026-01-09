@@ -582,7 +582,64 @@ function handleLogout() {
       showNotificationMessage(form.ldapError, "error");
       isLoading = false;
   }
+// 🔧 ACTIVITY LOGGING FUNCTION
+async function logSignatureActivity() {
+  // 🔍 DEBUG
+  console.log('📱 [Frontend] Logging signature activity');
+  console.log('📨 Email:', email);
+  console.log('👤 Name/Surname:', formattedName, formattedSurname);
+
+  try {
+    const logData = {
+      email: email,
+      emailPrefix: emailPrefix,
+      emailDomain: config.emailDomain,
+      name: formattedName,
+      surname: formattedSurname,
+      jobTitle: displayTitle,
+      jobTitleId: selectedTitleId !== 'other' ? selectedTitleId : null,  // Add ID for relation
+      unit: selectedUnitName,
+      unitId: null,  // Will be populated if needed
+      location: locationsList.find(l => l.id === locationId)?.title,
+      locationId: locationId,  // Add ID for relation
+      extension: extension,
+      mobilePhone: phoneText,
+      copiedToClipboard: true
+    };
+
+    console.log('📊 [Frontend] Activity log data:', {
+      email: logData.email,
+      name: logData.name,
+      surname: logData.surname,
+      jobTitle: logData.jobTitle,
+      unit: logData.unit,
+      location: logData.location,
+      locationId: logData.locationId
+    });
+
+    const response = await fetch(`${API_URL}/api/activity-logs/log-signature`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(logData)
+    });
+
+    if (!response.ok) {
+      console.error('❌ [Frontend] Activity logging failed:', response.status);
+      return false;
+    }
+
+    const result = await response.json();
+    console.log('✅ [Frontend] Activity logged successfully:', result.data?.id);
+    return true;
+  } catch (error) {
+    console.error('❌ [Frontend] Activity logging error:', error.message);
+    // Don't show error to user - logging should not disrupt main flow
+    return false;
+  }
+}
+
 async function copySignature() {
+    console.log('📋 [Frontend] copySignature started');
     const color = "#0891b2";
     const webUrlRaw = config.social.web || "www.yee.org.tr";
     const webLink = webUrlRaw.startsWith('http') ? webUrlRaw : 'https://' + webUrlRaw;
@@ -637,13 +694,23 @@ async function copySignature() {
 </table>`.replace(/>\s+</g, '><').replace(/\n/g, '').trim();
 
     try {
+        // 🔧 Panoya kopyala
         const blob = new Blob([signatureHTML], { type: "text/html" });
         const item = new ClipboardItem({ "text/html": blob });
         await navigator.clipboard.write([item]);
+        
+        console.log('✅ [Frontend] Signature copied to clipboard');
+        
+        // 🔧 Activity logging (asynchronously, don't wait)
+        logSignatureActivity().catch(err => {
+          console.error('🔧 [Frontend] Background logging error:', err);
+        });
+        
         copied = true;
         setTimeout(() => (copied = false), 3000);
         showNotificationMessage("✓ İMZA KOPYALANDI", "success");
     } catch (err) {
+        console.error('❌ [Frontend] Copy error:', err.message);
         showNotificationMessage("Kopyalama hatası!", "error");
     }
 }

@@ -1,0 +1,79 @@
+{
+  "kind": "collectionType",
+  "collectionName": "activity_logs",
+  "info": {
+    "singularName": "activity-log",
+    "pluralName": "activity-logs",
+    "displayName": "Activity Log"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "action": {
+      "type": "enumeration",
+      "enum": [
+        "SIGNATURE_CREATED",
+        "SIGNATURE_UPDATED",
+        "SIGNATURE_DELETED",
+        "SIGNATURE_VIEWED",
+        "LOGIN",
+        "LOGOUT"
+      ],
+      "default": "SIGNATURE_CREATED"
+    },
+    "email": {
+      "type": "string",
+      "required": true
+    },
+    "emailPrefix": {
+      "type": "string"
+    },
+    "emailDomain": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "surname": {
+      "type": "string"
+    },
+    "jobTitle": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "extension": {
+      "type": "string"
+    },
+    "mobilePhone": {
+      "type": "string"
+    },
+    "signatureId": {
+      "type": "integer"
+    },
+    "details": {
+      "type": "json"
+    },
+    "userAgent": {
+      "type": "text"
+    },
+    "ipAddress": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "datetime",
+      "default": "now"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": ["BACKEND", "FRONTEND"],
+      "default": "FRONTEND"
+    }
+  }
+}
