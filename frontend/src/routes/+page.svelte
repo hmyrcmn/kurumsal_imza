@@ -977,12 +977,14 @@ onMount(async () => {
 					</button>
 				</div>
 			{:else}
+				<!-- 🔒 ŞİMDİLİK KAPATILDI - GİRİŞ YAP BUTONU
 				<button
 					on:click={() => (showLogin = true)}
 					class="group relative px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-md bg-gradient-to-r from-cyan-900/30 to-blue-900/30 hover:from-cyan-800 hover:to-blue-800 border border-cyan-700/30 hover:border-cyan-600/50 text-cyan-300 hover:text-white text-xs font-medium transition-all duration-300 flex items-center gap-1.5 shadow-lg hover:shadow-xl"
 				>
 					<span>Giriş</span>
 				</button>
+				-->
 			{/if}
 		</div>
 	</div>
@@ -1008,6 +1010,7 @@ onMount(async () => {
 						</p>
 					</div>
 
+					<!-- 🔒 ŞİMDİLİK KAPATILDI - BİLGİLERİ GETIR BUTONU
 					<button
 						on:click={handleGetUserInfo}
 						class="{buttonStyle} flex items-center gap-2 group relative overflow-hidden text-xs"
@@ -1019,6 +1022,7 @@ onMount(async () => {
 							<span>Bilgilerimi Getir</span>
 						{/if}
 					</button>
+					-->
 				</div>
 
 				<div class="space-y-1.5 lg:space-y-2">
