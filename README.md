@@ -16,7 +16,7 @@
 - [API Endpoints](#api-endpoints)
 - [İş Akışları (Workflows)](#iş-akışları-workflows)
 - [Ortam Değişkenleri](#ortam-değişkenleri)
-- [Sunucuya Yükleme (Deployment)](#sunucuya-yükleme-deployment)
+- [Sunucuya Yükleme (Deployment)](#sunucuya-yükleme-deployment)(### 🚀 Sunucuya Yükleme (Deployment)
 - [Sorun Giderme](#sorun-giderme)
 
 ---
