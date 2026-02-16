@@ -3,6 +3,10 @@
 > **Yunus Emre Enstitüsü için Kurumsal E-Posta İmzası Yönetim Sistemi**
 >
 > Kapsamlı bir web uygulaması, kullanıcıların kurumsal e-posta imzalarını otomatik olarak oluşturmasını ve yönetmesini sağlar.
+> ## 📂 Branch Bilgisi
+- [neww branch (default, son versiyon)](https://github.com/yunusemreinstitutegithub/imza.yee.org.tr/tree/neww)
+- moduler branch (eski sürüm, artık aktif değil)
+
 
 ---
 
